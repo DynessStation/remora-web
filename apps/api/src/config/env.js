@@ -1,5 +1,6 @@
 // Semua konfigurasi diambil dari environment (.env). Jangan tulis secret di kode.
-require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
+// ENV_FILE=.env.preview dipakai untuk preview lokal.
+require('dotenv').config({ path: require('path').join(__dirname, '../../', process.env.ENV_FILE || '.env'), quiet: true });
 
 const required = [
   'DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME', 'JWT_SECRET',

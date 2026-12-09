@@ -22,9 +22,9 @@ module.exports = {
     var usernamevalidate = process.env.LOGIN_ID_KEY + username;
     var passwordvalidate = process.env.LOGIN_PASSWORD_KEY + password;
     
-    var queryLogin = `SELECT FC_encrypt(id, '${usernamevalidate}') AS idaccount, name, position, level, created_at FROM account WHERE username = ? AND password = FC_encrypt(?,'${passwordvalidate}') AND level = 1 AND status = 1`;
+    var queryLogin = `SELECT FC_encrypt(id, ?) AS idaccount, name, position, level, created_at FROM account WHERE username = ? AND password = FC_encrypt(?, ?) AND level = 1 AND status = 1`;
 
-    var paramLogin = [username, password];
+    var paramLogin = [usernamevalidate, username, password, passwordvalidate];
     
     const dataLogin = await new Promise((resolve) => {
       pool.query(queryLogin, paramLogin,

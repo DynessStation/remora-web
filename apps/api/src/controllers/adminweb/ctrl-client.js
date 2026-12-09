@@ -253,11 +253,11 @@ module.exports = {
 		const queryCheckEmail = `
       SELECT 
         id
-        FROM partner WHERE status = 1 AND email = '${email}'
+        FROM partner WHERE status = 1 AND email = ?
     `;
 
 		const dataEmail = await new Promise((resolve) => {
-			pool.query(queryCheckEmail, (err, res) => {
+			pool.query(queryCheckEmail, [email], (err, res) => {
 				if (err) {
 					return resapp.status(500).json({pesan: "Ada kesalahan", error: hideErr(err)});
 				} else {
@@ -352,7 +352,7 @@ module.exports = {
         description,
         price,
         is_pricedisplayed
-        FROM product WHERE status = 1 AND id_categoryproduct = '${idCategory}'
+        FROM product WHERE status = 1 AND id_categoryproduct = ${pool.escape(idCategory)}
       `;
 		}
 

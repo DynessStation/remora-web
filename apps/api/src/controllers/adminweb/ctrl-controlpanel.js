@@ -61,8 +61,8 @@ module.exports = {
 						let queryUpdate;
 						queryUpdate = `
               UPDATE runningtext 
-              SET text = '${text}', updated_at = NOW(), status = '${status}'
-              WHERE id = '${id}'
+              SET text = ${pool.escape(text)}, updated_at = NOW(), status = ${pool.escape(status)}
+              WHERE id = ${pool.escape(id)}
             `;
 						connection.query(queryUpdate, async (err, res) => {
 							if (err) {
@@ -127,7 +127,7 @@ module.exports = {
         FC_ENCRYPT(id, '${encValidate}') AS id,
         name,
         roworder
-        FROM categoryproduct WHERE status = 1 AND id = ${id}
+        FROM categoryproduct WHERE status = 1 AND id = ${pool.escape(id)}
     `;
 
 		const data = await new Promise((resolve) => {
@@ -164,7 +164,7 @@ module.exports = {
       SELECT 
         id,
         roworder
-        FROM categoryproduct WHERE status = 1 AND id = ${id}
+        FROM categoryproduct WHERE status = 1 AND id = ${pool.escape(id)}
     `;
 
 		const queryMaxroworder = `
@@ -176,7 +176,7 @@ module.exports = {
 		const queryRowOrder = `
       SELECT 
         id
-        FROM categoryproduct WHERE status = 1 AND roworder = ${roworder}
+        FROM categoryproduct WHERE status = 1 AND roworder = ${pool.escape(roworder)}
     `;
 
 		const dataId = await new Promise((resolve) => {
@@ -237,8 +237,8 @@ module.exports = {
 					} else {
 						const queryUpdateRowOrder = `
               UPDATE categoryproduct 
-              SET roworder = '${oldRoworder}'
-              WHERE id = '${dataRowOrder.id}' AND status = 1
+              SET roworder = ${pool.escape(oldRoworder)}
+              WHERE id = ${pool.escape(dataRowOrder.id)} AND status = 1
             `;
 
 						await new Promise((resolve) => {
@@ -260,8 +260,8 @@ module.exports = {
 
 						const queryUpdateData = `
               UPDATE categoryproduct
-              SET name = '${name}', roworder = '${roworder}' 
-              WHERE id = '${id}' AND status = 1
+              SET name = ${pool.escape(name)}, roworder = ${pool.escape(roworder)} 
+              WHERE id = ${pool.escape(id)} AND status = 1
             `;
 
 						await new Promise((resolve) => {
@@ -494,7 +494,7 @@ module.exports = {
         p.is_superior
         FROM product p
         LEFT JOIN categoryproduct cp ON cp.id = p.id_categoryproduct AND cp.status = 1
-        WHERE p.status = 1 AND p.id = ${id}
+        WHERE p.status = 1 AND p.id = ${pool.escape(id)}
     `;
 
 		const data = await new Promise((resolve) => {
@@ -530,13 +530,13 @@ module.exports = {
 		const queryCheckIdCategory = `
       SELECT 
         id
-        FROM categoryproduct WHERE status = 1 AND id = ${idcategoryproduct}
+        FROM categoryproduct WHERE status = 1 AND id = ${pool.escape(idcategoryproduct)}
     `;
 
 		const queryCheckIdProduct = `
       SELECT 
         id
-        FROM product WHERE status = 1 AND id = ${idproduct}
+        FROM product WHERE status = 1 AND id = ${pool.escape(idproduct)}
     `;
 
 		const dataIdCategoryProduct = await new Promise((resolve) => {
@@ -579,8 +579,8 @@ module.exports = {
 					} else {
 						const queryUpdateData = `
               UPDATE product
-              SET id_categoryproduct = '${idcategoryproduct}', name = '${name}', description = '${description}', price = '${price}', is_pricedisplayed = '${is_pricedisplayed}', is_superior = '${is_superior}'
-              WHERE id = '${idproduct}' AND status = 1
+              SET id_categoryproduct = ${pool.escape(idcategoryproduct)}, name = ${pool.escape(name)}, description = ${pool.escape(description)}, price = ${pool.escape(price)}, is_pricedisplayed = ${pool.escape(is_pricedisplayed)}, is_superior = ${pool.escape(is_superior)}
+              WHERE id = ${pool.escape(idproduct)} AND status = 1
             `;
 
 						await new Promise((resolve) => {
@@ -698,7 +698,7 @@ module.exports = {
 		const queryCheckIdProduct = `
       SELECT 
         id
-        FROM product WHERE status = 1 AND id = ${idproduct}
+        FROM product WHERE status = 1 AND id = ${pool.escape(idproduct)}
     `;
 
 		const dataIdProduct = await new Promise((resolve) => {
@@ -728,7 +728,7 @@ module.exports = {
 						const queryUpdateData = `
               UPDATE product
               SET status = 2
-              WHERE id = '${idproduct}' AND status = 1
+              WHERE id = ${pool.escape(idproduct)} AND status = 1
             `;
 
 						await new Promise((resolve) => {
