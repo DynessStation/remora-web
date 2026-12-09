@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://remora.co.id/sitemap.xml

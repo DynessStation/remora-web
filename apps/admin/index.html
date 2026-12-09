@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Redirecting to Login - Datta Able Tailwind</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="refresh" content="3;url=login.html" />
+  <meta name="description" content="Redirecting to login page..." />
+  <link rel="icon" href="assets/images/favicon.svg" type="image/x-icon" />
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Open Sans', sans-serif;
+      background-color: #111827;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      flex-direction: column;
+    }
+
+    .spinner {
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top: 4px solid #3b82f6;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin-top: 20px;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Mohon tunggu...</h1>
+  <p>Mengarahkan ke halaman login</p>
+  <div class="spinner"></div>
+
+  <script>
+    // Backup redirect in case meta refresh doesn't work
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 3000);
+  </script>
+</body>
+
+</html>

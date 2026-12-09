@@ -1,0 +1,29 @@
+# Dependency
+node_modules/
+
+# Secret & konfigurasi lokal
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*_ed25519*
+*serviceaccount*.json
+fcmaccsec.json
+
+# File upload produksi (disimpan di VPS, bukan di git)
+apps/api/images/
+
+# Backup & dump database (berisi data pribadi)
+*.sql.gz
+*.dump
+backups/
+database/dumps/
+
+# Sampah OS / editor
+.DS_Store
+Thumbs.db
+.cache/
+.vscode/
+.idea/
+*.log

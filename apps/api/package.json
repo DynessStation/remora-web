@@ -1,0 +1,22 @@
+{
+  "name": "remora-api",
+  "version": "2.0.0",
+  "private": true,
+  "description": "API untuk website dan admin remora.co.id",
+  "main": "app.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "mysql": "^2.18.1"
+  }
+}
