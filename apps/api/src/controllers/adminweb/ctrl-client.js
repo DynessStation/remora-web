@@ -250,6 +250,12 @@ module.exports = {
 	async addPartner(req, resapp) {
 		const {query, headers, body} = req;
 		let {name, email, phone, country, comment} = body;
+		const tooLong = (v, n) => v != null && String(v).length > n;
+		email = String(email || "").trim();
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || tooLong(email, 200) || tooLong(name, 200) ||
+			tooLong(phone, 30) || tooLong(country, 100) || tooLong(comment, 2000)) {
+			return resapp.status(400).json({status: 1, pesan: "Data tidak valid. Periksa email dan panjang isian."});
+		}
 		const queryCheckEmail = `
       SELECT 
         id

@@ -7,6 +7,13 @@
   var LOGIN_PAGE = '/login.html';
   var TOKEN_KEY = 'remora_admin_token';
 
+  // Escape teks sebelum dimasukkan ke HTML (mencegah XSS dari data form publik).
+  window.esc = function (v) {
+    return String(v == null ? '' : v).replace(/[&<>"'`]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c];
+    });
+  };
+
   function token() { return localStorage.getItem(TOKEN_KEY); }
 
   function logout() {

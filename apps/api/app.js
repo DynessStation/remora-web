@@ -7,6 +7,15 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // di belakang nginx CloudPanel
 
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+  });
+  next();
+});
 app.use(cors({ origin: env.corsOrigins }));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
@@ -20,6 +29,9 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   if (err.status === 404 || err.statusCode === 404) {
     return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
+  }
+  if (err.status === 400 || err.name === 'MulterError') {
+    return res.status(400).json({ status: 1, pesan: err.message });
   }
   console.error(err);
   res.status(500).json({ pesan: 'Ada kesalahan di server' });

@@ -5,12 +5,28 @@ const path = require("path");
 
 const { imagesDir, publicBaseUrl } = require("../config/env");
 const requireAdmin = require("../middleware/requireAdmin");
+const rateLimit = require("../middleware/rateLimit");
+
+const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: "Terlalu banyak percobaan login. Coba lagi 15 menit lagi." });
+const partnerLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: "Permintaan terlalu sering. Coba lagi nanti." });
+const visitLimit = rateLimit({ windowMs: 60 * 1000, max: 30 });
 const ctrlLogin = require("../controllers/adminweb/ctrl-login");
 const ctrlControlPanel = require("../controllers/adminweb/ctrl-controlpanel");
 const ctrlClient = require("../controllers/adminweb/ctrl-client");
 
 const noFile = multer().none();
-const anyFile = multer({ limits: { fileSize: 100 * 1024 * 1024 } }).any();
+// Hanya gambar & video yang boleh di-upload.
+const UPLOAD_EXT = /\.(jpe?g|png|gif|webp|avif|mp4|mov|webm)$/i;
+const UPLOAD_MIME = /^(image\/(jpeg|png|gif|webp|avif)|video\/(mp4|quicktime|webm))$/;
+const anyFile = multer({
+	limits: { fileSize: 100 * 1024 * 1024, files: 10 },
+	fileFilter: (req, file, cb) => {
+		if (UPLOAD_EXT.test(file.originalname) && UPLOAD_MIME.test(file.mimetype)) return cb(null, true);
+		const err = new Error("Jenis file tidak diizinkan. Gunakan JPG, PNG, WEBP, GIF, MP4, MOV, atau WEBM.");
+		err.status = 400;
+		cb(err);
+	},
+}).any();
 
 // ---------- File upload (gambar/video) ----------
 // express.static menolak "../" sehingga file di luar folder images tidak bisa dibaca.
@@ -24,7 +40,7 @@ for (const folder of ["products", "news", "galery"]) {
 }
 
 // ---------- Login admin ----------
-router.post("/adminweb/akun/login", noFile, ctrlLogin.login);
+router.post("/adminweb/akun/login", loginLimit, noFile, ctrlLogin.login);
 
 // ---------- Admin (wajib login) ----------
 const admin = express.Router();
@@ -68,14 +84,14 @@ admin.post("/deletegalery", noFile, ctrlControlPanel.deleteGalery);
 router.use("/adminweb/controlpanel", admin);
 
 // ---------- Publik (website) ----------
-router.post("/client/track-visit", noFile, ctrlClient.trackVisit);
+router.post("/client/track-visit", visitLimit, noFile, ctrlClient.trackVisit);
 router.get("/client/profile", noFile, ctrlClient.getProfile);
 router.get("/client/news", noFile, ctrlClient.getNews);
 router.get("/client/newsdetail", noFile, ctrlClient.getNewsBySlug);
 router.get("/client/product", noFile, ctrlClient.getProductByCategory);
 router.get("/client/career", noFile, ctrlClient.getCareer);
 router.get("/client/galery", noFile, ctrlControlPanel.getGalery);
-router.post("/client/requestpartner", noFile, ctrlClient.addPartner);
+router.post("/client/requestpartner", partnerLimit, noFile, ctrlClient.addPartner);
 router.get("/sitemap.xml", noFile, ctrlClient.setSitemap);
 
 // Halaman snapshot untuk SEO / preview link berita (dipanggil lewat www.remora.co.id/snap/...)
