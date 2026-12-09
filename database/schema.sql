@@ -459,3 +459,37 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- --------------------------------------------------------
+-- Fungsi enkripsi ID (dipakai API). Kunci dikirim dari .env, tidak disimpan di sini.
+-- --------------------------------------------------------
+DELIMITER ;;
+CREATE FUNCTION `FC_decrypt`(
+  `INdecrypt` LONGTEXT, 
+  `INvalidasi` LONGTEXT
+) RETURNS longtext CHARSET latin1
+BEGIN
+  DECLARE DECdecrypt LONGTEXT;
+  DECLARE decryption_key VARCHAR(32) DEFAULT CONCAT(
+    SUBSTRING(SHA2(INvalidasi, 256), 1, 16), 
+    SUBSTRING(SHA2(INvalidasi, 256), 17, 16)
+  );
+  SELECT AES_DECRYPT(UNHEX(INdecrypt), decryption_key) INTO DECdecrypt;
+  RETURN DECdecrypt;
+END ;;
+DELIMITER ;
+DELIMITER ;;
+CREATE FUNCTION `FC_encrypt`(
+  `INencrypt` LONGTEXT, 
+  `INvalidasi` LONGTEXT
+) RETURNS longtext CHARSET latin1
+BEGIN
+  DECLARE DECencrypt LONGTEXT;
+  DECLARE encryption_key VARCHAR(32) DEFAULT CONCAT(
+    SUBSTRING(SHA2(INvalidasi, 256), 1, 16), 
+    SUBSTRING(SHA2(INvalidasi, 256), 17, 16)
+  );
+  SELECT HEX(AES_ENCRYPT(INencrypt, encryption_key)) INTO DECencrypt;
+  RETURN DECencrypt;
+END ;;
+DELIMITER ;
