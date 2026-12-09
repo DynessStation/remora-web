@@ -1,0 +1,99 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { getSite, absUrl, PUBLIC_API_URL } from "../lib/api";
+
+interface Props {
+  title: string;
+  description?: string | null;
+  keywords?: string | null;
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImage?: string | null;
+  ogType?: "website" | "article";
+  active?: string;
+  css?: string[];
+  jsonLd?: object | object[];
+  noindex?: boolean;
+  trackVisit?: boolean;
+}
+
+const p = Astro.props;
+const site = await getSite();
+const canonical = new URL(Astro.url.pathname + Astro.url.search, Astro.site).href;
+const ogImage = absUrl(p.ogImage || "/img/og-image.jpg", Astro.site!);
+const desc = p.description || p.ogDescription || "";
+const org = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: site.settings.company,
+  url: Astro.site!.href,
+  logo: new URL("/img/logo-header.gif", Astro.site).href,
+  email: site.settings.email,
+  telephone: site.settings.phones[0]?.display,
+  address: { "@type": "PostalAddress", addressLocality: "Cikarang Utara", addressRegion: "Jawa Barat", addressCountry: "ID" },
+  sameAs: Object.values(site.settings.socials || {}).filter(Boolean),
+};
+const ld = [org, ...([] as object[]).concat(p.jsonLd ?? [])];
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>{p.title}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="/favicon.ico" type="image/x-icon" rel="icon" />
+    <link rel="canonical" href={canonical} />
+    {desc && <meta name="description" content={desc} />}
+    {p.keywords && <meta name="keywords" content={p.keywords} />}
+    <meta name="author" content={site.settings.company} />
+    {p.noindex && <meta name="robots" content="noindex" />}
+
+    <meta property="og:site_name" content={site.settings.company} />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={p.ogTitle || p.title} />
+    {(p.ogDescription || desc) && <meta property="og:description" content={p.ogDescription || desc} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={p.ogType || "website"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={p.ogTitle || p.title} />
+    {(p.ogDescription || desc) && <meta name="twitter:description" content={p.ogDescription || desc} />}
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Ubuntu:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="/lib/animate/animate.min.css" rel="stylesheet" />
+    <link href="/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet" />
+    <link href="/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/css/style.css" rel="stylesheet" />
+    <link href="/css/site.css" rel="stylesheet" />
+    {(p.css ?? []).map((href) => <link href={href} rel="stylesheet" />)}
+    <script type="application/ld+json" set:html={JSON.stringify(ld.length === 1 ? ld[0] : ld)} />
+    <slot name="head" />
+  </head>
+
+  <body data-api={PUBLIC_API_URL} data-track={p.trackVisit ? "1" : undefined}>
+    <Header site={site} active={p.active} />
+    <main>
+      <slot />
+    </main>
+    <Footer site={site} />
+
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top" aria-label="Kembali ke atas"><i class="bi bi-arrow-up"></i></a>
+
+    <script is:inline src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script is:inline src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script is:inline src="/lib/wow/wow.min.js"></script>
+    <script is:inline src="/lib/easing/easing.min.js"></script>
+    <script is:inline src="/lib/waypoints/waypoints.min.js"></script>
+    <script is:inline src="/lib/counterup/counterup.min.js"></script>
+    <script is:inline src="/lib/owlcarousel/owl.carousel.min.js"></script>
+    <script is:inline src="/js/main.js"></script>
+    <script is:inline src="/js/site.js"></script>
+    <slot name="scripts" />
+  </body>
+</html>

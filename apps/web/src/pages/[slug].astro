@@ -1,0 +1,9 @@
+---
+// /about, /contact, /career, /galery, /faq, /help, /cookies, dan halaman baru buatan admin.
+import CmsPage from "../components/CmsPage.astro";
+import { getPage } from "../lib/api";
+const { slug } = Astro.params;
+const data = slug && !["home", "404", "berita", "product"].includes(slug) ? await getPage(slug) : null;
+if (!data) return Astro.rewrite("/404");
+---
+<CmsPage {...data} />

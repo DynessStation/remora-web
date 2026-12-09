@@ -1,0 +1,61 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getNews, newsUrl } from "../../lib/news";
+import { tanggal, stripHtml, absUrl } from "../../lib/api";
+
+const slug = Astro.params.slug!;
+const berita = await getNews(slug);
+if (!berita) return Astro.rewrite("/404");
+
+const url = new URL(newsUrl(berita.slug), Astro.site).href;
+const desc = berita.description || stripHtml(berita.content).slice(0, 160);
+const share = encodeURIComponent(url);
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  headline: berita.title,
+  description: desc,
+  image: absUrl(berita.thumbnail, Astro.site!),
+  datePublished: new Date(berita.created_at).toISOString(),
+  author: { "@type": "Person", name: berita.author || "PT. Remora Era Mandiri" },
+  publisher: { "@type": "Organization", name: "PT. Remora Era Mandiri", logo: { "@type": "ImageObject", url: new URL("/img/logo-header.gif", Astro.site).href } },
+  mainEntityOfPage: url,
+};
+---
+<Layout
+  title={`${berita.title} | PT. REMORA ERA MANDIRI`}
+  description={desc}
+  keywords={berita.keyword}
+  ogTitle={berita.title}
+  ogDescription={desc}
+  ogImage={berita.thumbnail}
+  ogType="article"
+  active="berita"
+  css={["/css/pages/berita-detail.css"]}
+  jsonLd={ld}
+>
+  <div class="container-xxl py-5">
+    <article class="container" id="berita-detail-container">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="/">Home</a></li>
+          <li class="breadcrumb-item"><a href="/berita">Artikel</a></li>
+          <li class="breadcrumb-item active text-truncate" aria-current="page" style="max-width: 60vw">{berita.title}</li>
+        </ol>
+      </nav>
+      <h1 class="mb-3">{berita.title}</h1>
+      <p class="text-muted mb-4">
+        <i class="far fa-calendar-alt me-2"></i><time datetime={new Date(berita.created_at).toISOString()}>{tanggal(berita.created_at)}</time>
+        {berita.author && <> | Oleh: {berita.author}</>}
+      </p>
+      <div class="berita-content mb-4" set:html={berita.content} />
+      {berita.keyword && <div class="mb-4"><span class="badge bg-secondary">{berita.keyword}</span></div>}
+      <div class="share-buttons d-flex gap-2 align-items-center flex-wrap">
+        <a class="btn btn-sm btn-outline-success" href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        <a class="btn btn-sm btn-outline-primary" href={`https://www.facebook.com/sharer/sharer.php?u=${share}`} target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i> Facebook</a>
+        <a class="btn btn-sm btn-outline-dark" href={`https://twitter.com/intent/tweet?url=${share}`} target="_blank" rel="noopener"><i class="fab fa-x-twitter"></i> X</a>
+        <button class="btn btn-sm btn-outline-dark" data-copy={url}><i class="fas fa-link"></i> Copy Link</button>
+      </div>
+    </article>
+  </div>
+</Layout>

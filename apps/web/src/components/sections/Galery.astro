@@ -1,0 +1,37 @@
+---
+import { api } from "../../lib/api";
+const r = await api("/client/galery");
+const items: any[] = r?.status === 99 ? r.data ?? [] : [];
+const IMG = /(jpe?g|png|webp|gif|bmp|svg|avif)$/i;
+const VID = /(mp4|webm|ogg|mov)$/i;
+---
+<div class="container-xxl py-5" id="galery">
+  <div class="container">
+    <div class="row" id="galery-container">
+      {items.map((item) => (
+        <div class="col-6 col-sm-4 col-md-3 mb-4">
+          {IMG.test(item.format) ? (
+            <a href={item.url} data-pswp-width="1200" data-pswp-height="800" class="d-block">
+              <img src={item.url} class="galeri-item" alt="Galeri PT. Remora Era Mandiri" loading="lazy" />
+            </a>
+          ) : VID.test(item.format) ? (
+            <video src={item.url} controls preload="metadata" class="galeri-item"></video>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+<script is:inline type="module">
+  import PhotoSwipeLightbox from "/lib/photoswipe/photoswipe-lightbox.esm.js";
+  document.querySelectorAll("#galery-container a img").forEach((img) => {
+    const set = () => { img.parentElement.dataset.pswpWidth = img.naturalWidth; img.parentElement.dataset.pswpHeight = img.naturalHeight; };
+    img.complete ? set() : img.addEventListener("load", set);
+  });
+  new PhotoSwipeLightbox({
+    gallery: "#galery-container",
+    children: "a",
+    pswpModule: () => import("/lib/photoswipe/photoswipe.esm.js"),
+    mainClass: "pswp-with-perma-preloader",
+  }).init();
+</script>

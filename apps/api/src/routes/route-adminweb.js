@@ -13,6 +13,7 @@ const visitLimit = rateLimit({ windowMs: 60 * 1000, max: 30 });
 const ctrlLogin = require("../controllers/adminweb/ctrl-login");
 const ctrlControlPanel = require("../controllers/adminweb/ctrl-controlpanel");
 const ctrlClient = require("../controllers/adminweb/ctrl-client");
+const ctrlSite = require("../controllers/adminweb/ctrl-site");
 
 const noFile = multer().none();
 // Hanya gambar & video yang boleh di-upload.
@@ -31,7 +32,7 @@ const anyFile = multer({
 // ---------- File upload (gambar/video) ----------
 // express.static menolak "../" sehingga file di luar folder images tidak bisa dibaca.
 const MEDIA_EXT = /\.(jpe?g|png|gif|webp|svg|avif|mp4|mov|webm)$/i;
-for (const folder of ["products", "news", "galery"]) {
+for (const folder of ["products", "news", "galery", "pages"]) {
 	router.use(
 		`/images/${folder}`,
 		(req, res, next) => (MEDIA_EXT.test(req.path) ? next() : res.sendStatus(404)),
@@ -81,6 +82,17 @@ admin.get("/getgalery", noFile, ctrlControlPanel.getGalery);
 admin.post("/addgalery", anyFile, ctrlControlPanel.addGalery);
 admin.post("/deletegalery", noFile, ctrlControlPanel.deleteGalery);
 
+// konten halaman website
+admin.get("/site/pages", ctrlSite.adminListPages);
+admin.get("/site/page", ctrlSite.adminGetPage);
+admin.post("/site/page", ctrlSite.adminUpdatePage);
+admin.post("/site/section", ctrlSite.adminSaveSection);
+admin.post("/site/section/delete", ctrlSite.adminDeleteSection);
+admin.post("/site/section/reorder", ctrlSite.adminReorderSections);
+admin.get("/site/settings", ctrlSite.adminGetSettings);
+admin.post("/site/settings", ctrlSite.adminSaveSettings);
+admin.post("/site/upload", anyFile, ctrlSite.adminUploadImage);
+
 router.use("/adminweb/controlpanel", admin);
 
 // ---------- Publik (website) ----------
@@ -91,6 +103,9 @@ router.get("/client/newsdetail", noFile, ctrlClient.getNewsBySlug);
 router.get("/client/product", noFile, ctrlClient.getProductByCategory);
 router.get("/client/career", noFile, ctrlClient.getCareer);
 router.get("/client/galery", noFile, ctrlControlPanel.getGalery);
+router.get("/client/site", ctrlSite.getSite);
+router.get("/client/page", ctrlSite.getPage);
+router.get("/client/sitepages", ctrlSite.getSitePages);
 router.post("/client/requestpartner", partnerLimit, noFile, ctrlClient.addPartner);
 router.get("/sitemap.xml", noFile, ctrlClient.setSitemap);
 

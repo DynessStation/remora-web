@@ -1,0 +1,40 @@
+---
+import { api, tanggal } from "../../lib/api";
+interface Props { title?: string; intro?: string }
+const { title, intro } = Astro.props;
+const r = await api("/client/career");
+const jobs: any[] = r?.status === 99 ? r.data ?? [] : [];
+---
+<div class="container-xxl py-5" id="career">
+  <div class="container">
+    <div class="text-center mb-5">
+      {title && <h2 class="mb-3">{title}</h2>}
+      {intro && <p>{intro}</p>}
+    </div>
+    {jobs.length > 0 ? (
+      <div id="career-list" class="row g-4">
+        {jobs.map((job) => (
+          <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body d-flex flex-column">
+                <h3 class="h5 card-title text-primary mb-2">{job.title}</h3>
+                <p class="small text-muted mb-2">Periode: {tanggal(job.start)} - {tanggal(job.end)}</p>
+                {job.is_salarydisplayed && job.salary ? <p class="mb-1"><strong>Gaji:</strong> {job.salary}</p> : null}
+                <div class="card-text mb-2" set:html={job.description || ""} />
+                <p class="mb-2"><strong>Kualifikasi:</strong></p>
+                <div class="small mb-3" set:html={job.requirement || ""} />
+                <div class="mt-auto">
+                  <a href={`mailto:info@remora.co.id?subject=${encodeURIComponent("Lamaran - " + job.title)}`} class="btn btn-primary btn-sm w-100">Lamar Sekarang</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div id="career-empty" class="text-center mt-4">
+        <p class="text-muted">Belum ada lowongan karir terdisplay di sini, silahkan tanya customer service.</p>
+      </div>
+    )}
+  </div>
+</div>

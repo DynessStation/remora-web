@@ -1,0 +1,98 @@
+---
+import type { Site } from "../lib/api";
+interface Props { site: Site; active?: string }
+const { site, active } = Astro.props;
+const s = site.settings;
+const nav = [
+  { href: "/", key: "home", label: "Home" },
+  { href: "/berita", key: "berita", label: "Artikel" },
+  { href: "/about", key: "about", label: "Tentang" },
+  { href: "/galery", key: "galery", label: "Galeri" },
+];
+const waIcon = "https://img.icons8.com/ios-filled/50/25D366/whatsapp.png";
+---
+<!-- Spinner -->
+<div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+  <div class="spinner-border text-primary" style="width: 3rem; height: 3rem" role="status"><span class="sr-only">Loading...</span></div>
+</div>
+
+<!-- WhatsApp -->
+<a href="javascript:void(0)" class="wa-float" onclick="openWaPopup()" aria-label="Hubungi lewat WhatsApp"><img src={waIcon} alt="WhatsApp" /></a>
+<div id="waPopup" class="wa-popup-overlay" onclick="closeWaPopup(event)">
+  <div class="wa-popup" onclick="event.stopPropagation()">
+    <button class="wa-close" onclick="closeWaPopup()" aria-label="Tutup">×</button>
+    <h3>Hubungi Kami</h3>
+    <p>Silakan pilih kontak WhatsApp:</p>
+    {[...s.phones].reverse().map((ph) => (
+      <a href={`https://wa.me/${ph.wa}`} target="_blank" rel="noopener noreferrer" class="wa-option">
+        <img src={waIcon} alt="WhatsApp" />
+        <div><strong>{ph.label}</strong><span>{ph.display}</span></div>
+      </a>
+    ))}
+  </div>
+</div>
+
+<!-- Topbar -->
+<div class="container-fluid bg-light p-0">
+  <div class="row gx-0 d-none d-lg-flex">
+    <div class="col-lg-7 px-5 text-start">
+      <a target="_blank" rel="noopener noreferrer" href={s.mapsUrl || undefined} style="text-decoration: none; color: inherit">
+        <div class="h-100 d-inline-flex align-items-center py-3 me-4">
+          <small class="fa fa-map-marker-alt text-primary me-2"></small><small>{s.shortAddress}</small>
+        </div>
+      </a>
+      {s.topbarHours && (
+        <div class="h-100 d-inline-flex align-items-center py-3">
+          <small class="far fa-clock text-primary me-2"></small><small>{s.topbarHours}</small>
+        </div>
+      )}
+    </div>
+    <div class="col-lg-5 px-5 text-end">
+      {s.phones.map((ph, i) => (
+        <a target="_blank" rel="noopener noreferrer" href={`https://wa.me/${ph.wa}`} style="text-decoration: none; color: inherit">
+          <div class="h-100 d-inline-flex align-items-center py-3 me-4">
+            {i === 0 && <small class="fa fa-phone-alt text-primary me-2"></small>}
+            <small>{ph.display}</small>
+          </div>
+        </a>
+      ))}
+      <div class="h-100 d-inline-flex align-items-center">
+        {s.socials.facebook && <a class="btn btn-sm-square bg-white text-primary me-1" href={s.socials.facebook} target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>}
+        {s.socials.tiktok && <a class="btn btn-sm-square bg-white text-primary me-1" href={s.socials.tiktok} target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>}
+        {s.socials.linkedin && <a class="btn btn-sm-square bg-white text-primary me-1" href={s.socials.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>}
+        {s.socials.instagram && <a class="btn btn-sm-square bg-white text-primary me-0" href={s.socials.instagram} target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Navbar -->
+<div id="navbar-wrapper" class="navbar-light sticky-top bg-white shadow" style="z-index: 1030">
+  <nav class="navbar navbar-expand-lg bg-white sticky-top p-0" style="z-index: 1030 !important">
+    <a href="/" class="navbar-brand d-flex align-items-center px-4 px-lg-5">
+      <h2 class="m-0 text-primary"><img src="/img/logo-header.gif" height="90" class="me-2" alt={s.company} /></h2>
+    </a>
+    <button type="button" class="navbar-toggler me-4" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="navbar-nav ms-auto p-4 p-lg-0">
+        {nav.map((n) => <a href={n.href} class:list={["nav-item nav-link", { active: active === n.key }]}>{n.label}</a>)}
+        <div class="nav-item dropdown">
+          <a href="/product" class:list={["nav-link dropdown-toggle", { active: active === "product" }]} data-bs-toggle="dropdown">Produk</a>
+          <div class="dropdown-menu fade-up m-0" id="produk-dropdown">
+            <a href="/product" class="dropdown-item">Semua Produk</a>
+            {site.categories.map((c) => <a href={`/product?kategori=${c.id}`} class="dropdown-item">{c.name}</a>)}
+          </div>
+        </div>
+        <a href="/contact" class:list={["nav-item nav-link", { active: active === "contact" }]}>Kontak</a>
+      </div>
+      <a style="display: inline-block; background-color: var(--bs-primary); padding: 1rem 2.5rem; font-weight: 600; text-transform: uppercase; clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%); cursor: default; user-select: none; color: var(--bs-primary)" class="btn btn-primary py-4 px-lg-5 d-none d-lg-block"> </a>
+    </div>
+  </nav>
+  {site.runningText && (
+    <div id="running-text-wrapper" class="running-text-wrapper bg-primary text-white py-2">
+      <div class="running-text"><span id="running-text-content">{site.runningText}</span></div>
+    </div>
+  )}
+</div>

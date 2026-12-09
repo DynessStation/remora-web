@@ -1,0 +1,44 @@
+.running-text-wrapper {
+        position: sticky;
+        z-index: 1029;
+        overflow: hidden;
+        white-space: nowrap;
+        transition: 0.5s;
+      }
+      .running-text {
+        display: inline-block;
+        padding-left: 100%;
+        animation: marquee 25s linear infinite;
+      }
+      .running-text span {
+        display: inline-block;
+        font-size: 16px;
+        font-weight: 500;
+        padding-right: 100%;
+      }
+      @keyframes marquee {
+        0% {
+          transform: translateX(0%);
+        }
+        100% {
+          transform: translateX(-100%);
+        }
+      }
+      @media (max-width: 576px) {
+        .running-text span {
+          font-size: 14px;
+        }
+      }
+      #galery-container img:hover {
+        transform: scale(1.1);
+        transition: 0.3s ease;
+      }
+
+      .galeri-item {
+        min-height: 230px;
+        max-height: 230px;
+        width: 100%;
+        object-fit: cover;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }

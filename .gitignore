@@ -27,3 +27,8 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Build Astro/Angular
+dist/
+.astro/
+.angular/

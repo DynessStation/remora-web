@@ -1,0 +1,7 @@
+---
+import CmsPage from "../components/CmsPage.astro";
+import { getPage } from "../lib/api";
+const data = await getPage("home");
+if (!data) return new Response("Website sedang dalam perbaikan. Silakan coba lagi sebentar.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "60" } });
+---
+<CmsPage {...data} active="home" />

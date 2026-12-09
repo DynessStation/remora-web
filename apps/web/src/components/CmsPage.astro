@@ -1,0 +1,24 @@
+---
+// Halaman yang isinya diatur dari admin (tabel site_page + site_section).
+import Layout from "../layouts/Layout.astro";
+import Sections from "./Sections.astro";
+import type { Page, Section } from "../lib/api";
+interface Props { page: Page; sections: Section[]; active?: string }
+const { page, sections, active } = Astro.props;
+const slug = page.slug;
+const css = sections.some((s) => s.type === "galery") ? ["/lib/photoswipe/photoswipe.css", "/css/pages/galery.css"] : [];
+---
+<Layout
+  title={page.title}
+  description={page.meta_description}
+  keywords={page.keywords}
+  ogTitle={page.og_title}
+  ogDescription={page.og_description}
+  ogImage={page.og_image}
+  active={active ?? slug}
+  css={css}
+  noindex={slug === "404"}
+  trackVisit={slug === "home"}
+>
+  <Sections sections={sections} />
+</Layout>

@@ -1,0 +1,8 @@
+---
+import CmsPage from "../components/CmsPage.astro";
+import { getPage } from "../lib/api";
+Astro.response.status = 404;
+const data = await getPage("404");
+if (!data) return new Response("Halaman tidak ditemukan", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+---
+<CmsPage {...data} active="" />

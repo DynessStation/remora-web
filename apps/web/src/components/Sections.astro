@@ -1,0 +1,20 @@
+---
+// Merender bagian-bagian halaman dari database sesuai jenisnya.
+import type { Section } from "../lib/api";
+import PageHeader from "./sections/PageHeader.astro";
+import SuperiorProducts from "./sections/SuperiorProducts.astro";
+import Galery from "./sections/Galery.astro";
+import CareerList from "./sections/CareerList.astro";
+interface Props { sections: Section[] }
+const { sections } = Astro.props;
+---
+{sections.map((s) => {
+  switch (s.type) {
+    case "page_header": return <PageHeader {...s.data} />;
+    case "superior_products": return <SuperiorProducts {...s.data} />;
+    case "galery": return <Galery />;
+    case "career_list": return <CareerList {...s.data} />;
+    case "html": return <Fragment set:html={s.data?.html ?? ""} />;
+    default: return null;
+  }
+})}

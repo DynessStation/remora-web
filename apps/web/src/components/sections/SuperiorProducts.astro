@@ -1,0 +1,25 @@
+---
+import { api } from "../../lib/api";
+interface Props { eyebrow?: string; title?: string }
+const { eyebrow, title } = Astro.props;
+const r = await api("/client/profile");
+const items: any[] = r?.status === 99 ? r.clientDataSuperiorProduct ?? [] : [];
+---
+{items.length > 0 && (
+  <div class="container mt-3">
+    <div class="text-center">
+      {eyebrow && <h6 class="text-primary text-uppercase">{eyebrow}</h6>}
+      {title && <h2 class="h1 mb-5">{title}</h2>}
+    </div>
+    <div class="owl-carousel testimonial-carousel position-relative" id="superior-products-wrapper">
+      {items.map((item) => (
+        <div class="testimonial-item text-center">
+          <img class="bg-light rounded-circle p-2 mx-auto mb-3" src={item.image} style="width: 80px; height: 80px" alt={item.name} loading="lazy" />
+          <h3 class="h5 mb-0">{item.name}</h3>
+          <p>{item.is_pricedisplayed === "y" ? `Rp ${Number(item.price).toLocaleString("id-ID")}` : ""}</p>
+          <div class="testimonial-text bg-light text-center p-4"><p class="mb-0">{item.description}</p></div>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
