@@ -68,6 +68,12 @@ export class StartupService {
   private titleService = inject(TitleService);
 
   load(): void {
+    // Admin versi sebelumnya menyimpan token mentah (bukan JSON) di kunci ini; bersihkan supaya tidak bikin macet.
+    try {
+      localStorage.removeItem('remora_admin_token');
+    } catch {
+      /* localStorage tidak tersedia */
+    }
     this.settingService.setApp({
       name: 'Admin Remora',
       description: 'PT Remora Era Mandiri',
@@ -82,9 +88,14 @@ export class StartupService {
 
   /** Nama pengguna disimpan saat login; avatar memakai logo. */
   setUser(): void {
-    const t = this.tokenService.get();
+    let username = '';
+    try {
+      username = (this.tokenService.get()?.['username'] as string) || '';
+    } catch {
+      this.tokenService.clear();
+    }
     this.settingService.setUser({
-      name: (t?.['username'] as string) || 'Admin',
+      name: username || 'Admin',
       email: 'Administrator',
       avatar: './assets/logo.png',
     });

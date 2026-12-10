@@ -12,7 +12,6 @@ import {
 import {
   provideRouter,
   withComponentInputBinding,
-  withViewTransitions,
   withInMemoryScrolling,
   withHashLocation,
   RouterFeatures,
@@ -49,7 +48,7 @@ const alainConfig: AlainConfig = {
   themePipe: { dateFormat: 'dd MMM yyyy, HH:mm' },
   auth: {
     login_url: '/passport/login',
-    store_key: 'remora_admin_token',
+    store_key: 'remora_admin_auth',
     token_send_key: 'Authorization',
     token_send_template: 'Bearer ${token}',
     token_send_place: 'header',
@@ -74,7 +73,6 @@ const ngZorroConfig: NzConfig = {
 
 const routerFeatures: RouterFeatures[] = [
   withComponentInputBinding(),
-  withViewTransitions(),
   withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
 ];
 if (environment.useHash) routerFeatures.push(withHashLocation());
