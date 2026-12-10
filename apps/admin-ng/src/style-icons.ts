@@ -1,6 +1,9 @@
 // Ikon yang dipakai lewat data (menu, tabel, binding) sehingga tidak terdeteksi otomatis oleh `npm run icon`.
 import {
   AppstoreOutline,
+  FolderOutline,
+  InboxOutline,
+  PaperClipOutline,
   ArrowDownOutline,
   ArrowUpOutline,
   BarChartOutline,
@@ -66,6 +69,9 @@ import {
 
 export const ICONS = [
   AppstoreOutline,
+  FolderOutline,
+  InboxOutline,
+  PaperClipOutline,
   ArrowDownOutline,
   ArrowUpOutline,
   BarChartOutline,

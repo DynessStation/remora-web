@@ -1,0 +1,111 @@
+---
+import { PUBLIC_API_URL } from "../lib/api";
+---
+<div class="rc" id="rc" data-api={PUBLIC_API_URL}>
+  <button type="button" class="rc-fab" id="rc-fab" aria-label="Chat dengan tim Remora" aria-expanded="false">
+    <i class="fa fa-comments"></i><span class="rc-dot" id="rc-dot" hidden></span>
+  </button>
+  <section class="rc-panel" id="rc-panel" hidden aria-label="Chat dengan tim Remora">
+    <header class="rc-head">
+      <div><b>Tanya tim Remora</b><small>Biasanya dibalas pada jam kerja</small></div>
+      <button type="button" class="rc-x" id="rc-close" aria-label="Tutup chat">&times;</button>
+    </header>
+    <div class="rc-msgs" id="rc-msgs" aria-live="polite">
+      <div class="rc-m"><div class="rc-b">Halo! Ada yang bisa kami bantu soal produk R-Brakes atau kemitraan? Tulis pertanyaan Anda di bawah.</div></div>
+    </div>
+    <form class="rc-start" id="rc-start">
+      <input name="name" maxlength="80" placeholder="Nama (opsional)" autocomplete="name" />
+      <input name="contact" maxlength="120" placeholder="Email / WhatsApp (opsional, agar bisa kami hubungi)" autocomplete="email" />
+    </form>
+    <form class="rc-form" id="rc-form">
+      <textarea id="rc-text" rows="2" maxlength="2000" placeholder="Tulis pesan…" aria-label="Pesan" required></textarea>
+      <button type="submit" class="btn btn-primary" aria-label="Kirim"><i class="fa fa-paper-plane"></i></button>
+    </form>
+    <p class="rc-note">Dengan mengirim pesan, Anda menyetujui <a href="/kebijakan-privasi">kebijakan privasi</a> kami.</p>
+  </section>
+</div>
+<style is:global>
+  .rc { position: fixed; left: 20px; bottom: 20px; z-index: 1070; font-size: 14px; }
+  .rc-fab { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--bs-primary, #d81324); color: #fff; font-size: 22px; box-shadow: 0 6px 18px rgba(0,0,0,.25); position: relative; }
+  .rc-dot { position: absolute; top: 4px; right: 4px; width: 12px; height: 12px; border-radius: 50%; background: #ffc107; border: 2px solid #fff; }
+  .rc-dot[hidden], .rc-panel[hidden], .rc-start[hidden] { display: none; }
+  .rc-panel { position: absolute; left: 0; bottom: 68px; width: 340px; max-width: calc(100vw - 24px); height: 460px; max-height: calc(100vh - 110px); background: #fff; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.25); display: flex; flex-direction: column; overflow: hidden; }
+  .rc-head { background: #0b1f4d; color: #fff; padding: 12px 14px; display: flex; align-items: center; }
+  .rc-head div { flex: 1; } .rc-head b, .rc-head small { display: block; } .rc-head small { opacity: .75; font-size: 12px; }
+  .rc-x { background: none; border: 0; color: #fff; font-size: 28px; line-height: 1; }
+  .rc-msgs { flex: 1; overflow-y: auto; padding: 12px; background: #f5f6f8; display: flex; flex-direction: column; gap: 8px; }
+  .rc-m { max-width: 85%; align-self: flex-start; } .rc-m.me { align-self: flex-end; text-align: right; }
+  .rc-b { display: inline-block; text-align: left; background: #fff; border-radius: 12px; padding: 8px 11px; white-space: pre-wrap; word-break: break-word; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .rc-m.me .rc-b { background: var(--bs-primary, #d81324); color: #fff; }
+  .rc-m small { display: block; color: #999; font-size: 11px; margin-top: 2px; }
+  .rc-start { display: grid; gap: 6px; padding: 8px 10px 0; }
+  .rc-start input, .rc-form textarea { border: 1px solid #ddd; border-radius: 8px; padding: 7px 10px; width: 100%; font-size: 14px; }
+  .rc-form { display: flex; gap: 6px; padding: 8px 10px; align-items: flex-end; }
+  .rc-form textarea { resize: none; }
+  .rc-form .btn { border-radius: 8px; padding: 8px 12px; }
+  .rc-note { font-size: 11px; color: #888; margin: 0 10px 8px; }
+  @media (max-width: 575px) { .rc { left: 12px; bottom: 12px; } .rc-fab { width: 50px; height: 50px; font-size: 20px; } .rc-panel { position: fixed; left: 8px; right: 8px; bottom: 74px; width: auto; height: 70vh; } }
+</style>
+<script is:inline>
+  (function () {
+    var root = document.getElementById("rc"); if (!root) return;
+    var API = root.dataset.api + "/public/chat";
+    var KEY = "remora_chat_token", NAME = "remora_chat_name";
+    var fab = document.getElementById("rc-fab"), panel = document.getElementById("rc-panel"), msgs = document.getElementById("rc-msgs");
+    var start = document.getElementById("rc-start"), form = document.getElementById("rc-form"), text = document.getElementById("rc-text"), dot = document.getElementById("rc-dot");
+    var token = null, last = 0, timer = null, busy = false;
+    try { token = localStorage.getItem(KEY); } catch (e) {}
+    function consent() { return window.remoraConsent ? window.remoraConsent() : null; }
+    try { var nm = localStorage.getItem(NAME); if (nm && consent() && consent().functional) start.elements.name.value = nm; } catch (e) {}
+    if (token) start.hidden = true;
+    function fmt(iso) { var d = new Date(iso); return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }); }
+    function add(m) {
+      var w = document.createElement("div"); w.className = "rc-m" + (m.from === "visitor" ? " me" : "");
+      var b = document.createElement("div"); b.className = "rc-b"; b.textContent = m.body; w.appendChild(b);
+      var s = document.createElement("small"); s.textContent = (m.from === "admin" ? (m.admin || "Tim Remora") + " · " : "") + fmt(m.at); w.appendChild(s);
+      msgs.appendChild(w); msgs.scrollTop = msgs.scrollHeight;
+    }
+    function poll() {
+      if (!token || busy) return;
+      fetch(API + "/messages?token=" + encodeURIComponent(token) + "&after=" + last).then(function (r) {
+        if (r.status === 404) { try { localStorage.removeItem(KEY); } catch (e) {} token = null; start.hidden = false; return null; }
+        return r.json();
+      }).then(function (r) {
+        if (!r || !r.data) return;
+        r.data.forEach(function (m) { if (m.id > last) { last = m.id; add(m); if (panel.hidden && m.from === "admin") dot.hidden = false; } });
+      }).catch(function () {});
+    }
+    function schedule() {
+      clearInterval(timer);
+      if (!token) return;
+      timer = setInterval(function () { if (document.visibilityState !== "hidden") poll(); }, panel.hidden ? 20000 : 4000);
+    }
+    function toggle(open) {
+      panel.hidden = !open; fab.setAttribute("aria-expanded", String(open));
+      if (open) { dot.hidden = true; poll(); setTimeout(function () { text.focus(); }, 50); }
+      schedule();
+    }
+    fab.onclick = function () { toggle(panel.hidden); };
+    document.getElementById("rc-close").onclick = function () { toggle(false); };
+    text.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var body = text.value.trim(); if (!body || busy) return;
+      busy = true;
+      var req = token
+        ? fetch(API + "/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: token, body: body }) })
+        : fetch(API + "/start", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ body: body, name: start.elements.name.value, contact: start.elements.contact.value, page: location.pathname }) });
+      req.then(function (r) { return r.json(); }).then(function (r) {
+        if (r.status !== 99) { alert(r.pesan || "Pesan gagal dikirim"); return; }
+        text.value = "";
+        if (r.token) {
+          token = r.token; start.hidden = true;
+          try { localStorage.setItem(KEY, token); var c = consent(); if (c && c.functional && start.elements.name.value) localStorage.setItem(NAME, start.elements.name.value); } catch (e2) {}
+        }
+      }).catch(function () { alert("Koneksi bermasalah, coba lagi."); })
+        .finally(function () { busy = false; poll(); schedule(); });
+    };
+    if (token) { poll(); schedule(); }
+  })();
+</script>

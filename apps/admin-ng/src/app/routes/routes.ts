@@ -37,6 +37,8 @@ export const routes: Routes = [
       { path: 'berita', redirectTo: 'artikel', pathMatch: 'prefix' },
       { path: 'akun', loadComponent: () => import('./akun/akun').then((m) => m.AkunPage), canActivate: [aclCanActivate], data: { title: 'Akun admin', guard: 'superadmin', guard_url: '/exception/403' } },
       { path: 'galeri', loadComponent: () => import('./galeri/galeri').then((m) => m.GaleriPage), data: { title: 'Galeri' } },
+      { path: 'email', loadComponent: () => import('./email/email').then((m) => m.EmailPage), canActivate: [aclCanActivate], data: { title: 'Email', guard: 'admin', guard_url: '/exception/403' } },
+      { path: 'chat', loadComponent: () => import('./chat/chat').then((m) => m.ChatPage), canActivate: [aclCanActivate], data: { title: 'Chat pengunjung', guard: 'admin', guard_url: '/exception/403' } },
       { path: 'mitra', loadComponent: () => import('./mitra/mitra').then((m) => m.MitraPage), canActivate: [aclCanActivate], data: { title: 'Permintaan mitra', guard: 'admin', guard_url: '/exception/403' } },
       { path: 'exception', loadChildren: () => import('./exception/routes').then((m) => m.routes) },
     ],

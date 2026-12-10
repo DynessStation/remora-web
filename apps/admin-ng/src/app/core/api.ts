@@ -206,6 +206,22 @@ interface Res<T> {
 
 export const ADMIN_BASE = 'adminweb/controlpanel';
 
+export interface ChatThread {
+  _id: string; name: string; contact: string | null; page: string | null; unread: number;
+  last: string | null; last_from: 'visitor' | 'admin' | null; last_at: string; created_at: string; archived: boolean;
+}
+export interface MailFolder { path: string; name: string; special: string | null; total: number; unread: number }
+export interface MailAddr { name: string | null; address: string }
+export interface MailBrief {
+  uid: number; date: string; subject: string; from: MailAddr | null; to: MailAddr[]; cc: MailAddr[];
+  unseen: boolean; flagged: boolean; answered: boolean; attachments: number; size: number;
+}
+export interface MailFull extends MailBrief {
+  bcc: MailAddr[]; text: string; html: string;
+  files: { id: string; name: string; type: string; size: number; inline: boolean; cid: string | null }[];
+}
+export interface ChatMessage { id: number; from: 'visitor' | 'admin'; body: string; at: string; admin?: string }
+
 /** Ubah objek biasa menjadi FormData (API lama memakai multipart/urlencoded). */
 export function toForm(obj: Record<string, unknown>, files: Record<string, File | null | undefined> = {}): FormData {
   const fd = new FormData();
@@ -324,6 +340,43 @@ export class AdminApi {
   }
   markPartner(id: string, action: 'read' | 'unread' | 'replied' | 'archive') {
     return this.post('v2/partners/mark', toForm({ id, action }));
+  }
+
+  /* ----- Email ----- */
+  mailFolders() {
+    return firstValueFrom(this.http.get<{ address: string; data: MailFolder[] }>(`${ADMIN_BASE}/v2/mail/folders`));
+  }
+  mailList(folder: string, page = 1, q = '') {
+    return firstValueFrom(this.http.get<{ data: MailBrief[]; total: number; size: number }>(`${ADMIN_BASE}/v2/mail/messages`, { params: { folder, page, q } }));
+  }
+  mailGet(folder: string, uid: number) {
+    return this.get<MailFull>('v2/mail/message', { folder, uid });
+  }
+  mailAttachment(folder: string, uid: number, id: string, name: string) {
+    return firstValueFrom(this.http.get(`${ADMIN_BASE}/v2/mail/attachment`, { params: { folder, uid, id, name }, responseType: 'blob' }));
+  }
+  mailFlag(folder: string, uid: number, flags: { read?: boolean; flagged?: boolean }) {
+    return this.post('v2/mail/flag', { folder, uid, ...flags });
+  }
+  mailMove(folder: string, uid: number, target: string) {
+    return this.post('v2/mail/move', { folder, uid, target });
+  }
+  mailSend(form: FormData) {
+    return this.post('v2/mail/send', form);
+  }
+
+  /* ----- Chat ----- */
+  chats(filter: 'aktif' | 'arsip' = 'aktif') {
+    return this.get<ChatThread[]>('v2/chats', { filter }, true);
+  }
+  chatMessages(id: string, after = 0) {
+    return this.get<ChatMessage[]>('v2/chats/messages', { id, after }, true);
+  }
+  chatReply(id: string, body: string) {
+    return this.post('v2/chats/reply', { id, body });
+  }
+  chatMark(id: string, action: 'archive' | 'unarchive') {
+    return this.post('v2/chats/mark', { id, action });
   }
 
   /* ----- Akun ----- */

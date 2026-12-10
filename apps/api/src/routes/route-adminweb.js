@@ -16,6 +16,8 @@ const ctrlClient = require("../controllers/adminweb/ctrl-client");
 const ctrlSite = require("../controllers/adminweb/ctrl-site");
 const ctrlPublic = require("../controllers/adminweb/ctrl-public");
 const v2 = require("../controllers/adminweb/ctrl-admin2");
+const chat = require("../controllers/adminweb/ctrl-chat");
+const mail = require("../controllers/adminweb/ctrl-mail");
 const publicLimit = rateLimit({ windowMs: 60 * 1000, max: 120 });
 
 const noFile = multer().none();
@@ -31,6 +33,18 @@ const anyFile = multer({
 		cb(err);
 	},
 }).any();
+
+// Lampiran email: semua jenis kecuali file program, maks 10 file / 20 MB per file.
+const BLOCKED_EXT = /\.(exe|bat|cmd|com|scr|msi|vbs|js|jar|ps1|sh)$/i;
+const mailFiles = multer({
+	limits: { fileSize: 20 * 1024 * 1024, files: 10 },
+	fileFilter: (req, file, cb) => {
+		if (!BLOCKED_EXT.test(file.originalname)) return cb(null, true);
+		const err = new Error("File program tidak boleh dilampirkan.");
+		err.status = 400;
+		cb(err);
+	},
+}).array("files", 10);
 
 // ---------- File upload (gambar/video) ----------
 // express.static menolak "../" sehingga file di luar folder images tidak bisa dibaca.
@@ -82,6 +96,19 @@ admin.get("/v2/partners", asAdmin, v2.partners);
 admin.get("/v2/partners/stats", asAdmin, v2.partnerStats);
 admin.get("/v2/partners/unread", asAdmin, v2.partnerUnread);
 admin.post("/v2/partners/mark", asAdmin, noFile, v2.partnerMark);
+admin.get("/v2/mail/folders", asAdmin, mail.folders);
+admin.get("/v2/mail/unread", asAdmin, mail.unread);
+admin.get("/v2/mail/messages", asAdmin, mail.messages);
+admin.get("/v2/mail/message", asAdmin, mail.message);
+admin.get("/v2/mail/attachment", asAdmin, mail.attachment);
+admin.post("/v2/mail/flag", asAdmin, noFile, mail.flag);
+admin.post("/v2/mail/move", asAdmin, noFile, mail.move);
+admin.post("/v2/mail/send", asAdmin, mailFiles, mail.send);
+admin.get("/v2/chats", asAdmin, chat.threads);
+admin.get("/v2/chats/messages", asAdmin, chat.threadMessages);
+admin.get("/v2/chats/unread", asAdmin, chat.unread);
+admin.post("/v2/chats/reply", asAdmin, noFile, chat.reply);
+admin.post("/v2/chats/mark", asAdmin, noFile, chat.mark);
 
 // running text
 admin.get("/getrunningtext", noFile, ctrlControlPanel.getRunningText);
@@ -150,6 +177,16 @@ router.post("/client/requestpartner", partnerLimit, noFile, ctrlClient.addPartne
 router.get("/sitemap.xml", noFile, ctrlClient.setSitemap);
 
 // ---------- Publik v2 (website Astro): tanpa ID database, selalu berhalaman ----------
+const chatLimit = rateLimit({ windowMs: 10 * 60 * 1000, max: 10, message: { status: 1, pesan: "Terlalu banyak percakapan baru. Coba lagi nanti." } });
+const chatPoll = rateLimit({ windowMs: 60 * 1000, max: 40 });
+const chatSend = rateLimit({ windowMs: 60 * 1000, max: 15, message: { status: 1, pesan: "Terlalu cepat, tunggu sebentar ya." } });
+const pubChat = express.Router();
+pubChat.use(noFile, (req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
+pubChat.post("/start", chatLimit, chat.start);
+pubChat.post("/send", chatSend, chat.send);
+pubChat.get("/messages", chatPoll, chat.messages);
+router.use("/public/chat", pubChat);
+
 const pub = express.Router();
 pub.use(publicLimit, noFile, (req, res, next) => { res.set("Cache-Control", "public, max-age=60"); next(); });
 pub.post("/visit", visitLimit, ctrlPublic.visit);

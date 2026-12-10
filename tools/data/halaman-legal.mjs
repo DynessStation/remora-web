@@ -34,7 +34,7 @@ const pages = [
   },
 ];
 const cookieParts = [
-  ["cookies-80", "Jenis cookie yang kami pakai", `<ul><li><strong>Penting</strong> (selalu aktif): menyimpan pilihan persetujuan cookie Anda (<code>remora_consent</code>, 12 bulan) dan menjaga keamanan.</li><li><strong>Analitik</strong> (opsional): bila diizinkan, kunjungan dicatat beserta asal kunjungan, browser, dan alamat IP untuk statistik internal. Bila tidak, kunjungan hanya dihitung tanpa data Anda.</li><li><strong>Fungsional</strong> (opsional): mengingat nama Anda di chat agar tidak perlu diisi ulang.</li></ul><p>Kami tidak memakai cookie iklan atau pelacak pihak ketiga.</p>`],
+  ["cookies-80", "Jenis cookie yang kami pakai", `<ul><li><strong>Penting</strong> (selalu aktif): menyimpan pilihan persetujuan cookie Anda (<code>remora_consent</code>, 12 bulan) menjaga keamanan, serta menyimpan kode percakapan chat di browser Anda (<code>remora_chat_token</code>) agar riwayat chat tidak hilang saat pindah halaman.</li><li><strong>Analitik</strong> (opsional): bila diizinkan, kunjungan dicatat beserta asal kunjungan, browser, dan alamat IP untuk statistik internal. Bila tidak, kunjungan hanya dihitung tanpa data Anda.</li><li><strong>Fungsional</strong> (opsional): mengingat nama Anda di chat agar tidak perlu diisi ulang.</li></ul><p>Kami tidak memakai cookie iklan atau pelacak pihak ketiga.</p>`],
   ["cookies-90", "Mengubah pilihan", `<p>Anda dapat mengubah pilihan kapan saja melalui tautan <em>Pengaturan cookie</em> di bagian bawah setiap halaman, atau menghapus cookie lewat pengaturan browser.</p>`],
 ];
 let sql = "-- Halaman legal & kebijakan cookie (dibuat oleh tools/data/halaman-legal.mjs). Tidak menghapus data.\nSTART TRANSACTION;\n";

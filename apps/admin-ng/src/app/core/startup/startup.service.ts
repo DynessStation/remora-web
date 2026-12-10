@@ -41,10 +41,14 @@ export const MENUS: Menu[] = [
     ],
   },
   {
-    text: 'Mitra',
+    text: 'Pelanggan',
     group: true,
     acl: 'admin',
-    children: [{ key: 'mitra', text: 'Permintaan mitra', link: '/mitra', icon: { type: 'icon', value: 'team' }, badge: 0, badgeDot: false }],
+    children: [
+      { key: 'chat', text: 'Chat pengunjung', link: '/chat', icon: { type: 'icon', value: 'message' }, badge: 0, badgeDot: false },
+      { key: 'mitra', text: 'Permintaan mitra', link: '/mitra', icon: { type: 'icon', value: 'team' }, badge: 0, badgeDot: false },
+      { key: 'email', text: 'Email info@', link: '/email', icon: { type: 'icon', value: 'mail' }, badge: 0, badgeDot: false },
+    ],
   },
   {
     text: 'Sistem',

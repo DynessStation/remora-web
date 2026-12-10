@@ -2,6 +2,7 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CookieConsent from "../components/CookieConsent.astro";
+import ChatWidget from "../components/ChatWidget.astro";
 import { getSite, absUrl, PUBLIC_API_URL } from "../lib/api";
 
 interface Props {
@@ -84,6 +85,7 @@ const ld = [org, ...([] as object[]).concat(p.jsonLd ?? [])];
       <slot />
     </main>
     <Footer site={site} />
+    <ChatWidget />
     <CookieConsent />
 
     <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top" aria-label="Kembali ke atas"><i class="bi bi-arrow-up"></i></a>

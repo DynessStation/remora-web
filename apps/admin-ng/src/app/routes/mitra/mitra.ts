@@ -96,8 +96,8 @@ import { NzMessageService } from 'ng-zorro-antd/message';
               </a>
             }
             @if (p.email) {
-              <a nz-button [href]="'mailto:' + p.email + '?subject=' + enc(subject) + '&body=' + enc(reply)" (click)="replied(p)">
-                <nz-icon nzType="mail" /> Kirim lewat email
+              <a nz-button routerLink="/email" [queryParams]="{ to: p.email, subject: subject, body: reply }" (click)="replied(p)">
+                <nz-icon nzType="mail" /> Balas lewat email info@
               </a>
             }
           </div>
