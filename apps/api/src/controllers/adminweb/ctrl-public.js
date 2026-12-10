@@ -33,6 +33,20 @@ async function categories() {
 }
 
 module.exports = {
+  // POST /public/visit  { path, referrer }  -> catat kunjungan halaman (tanpa cookie, IP tidak dikirim balik)
+  async visit(req, res) {
+    try {
+      const ua = str(req.headers["user-agent"], 500);
+      const p = str(req.body?.path, 255).split("?")[0] || "/";
+      let ref = "";
+      try { const u = new URL(str(req.body?.referrer, 500)); if (!/remora\.co\.id$|localhost/.test(u.hostname)) ref = u.hostname.replace(/^www\./, ""); } catch {}
+      const device = /bot|crawl|spider|slurp|preview/i.test(ua) ? "bot" : /ipad|tablet/i.test(ua) ? "tablet" : /mobi|android|iphone/i.test(ua) ? "ponsel" : "komputer";
+      const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+      await q("INSERT INTO visitors (ip_address, user_agent, path, referrer, device, created_at) VALUES (?, ?, ?, ?, ?, NOW())", [ip, ua, p, ref || null, device]);
+      res.json({ status: 99 });
+    } catch (e) { fail(res, e); }
+  },
+
   // GET /public/articles?page=1&size=9&q=kata&tag=kata%20kunci
   async articles(req, res) {
     try {
@@ -58,7 +72,8 @@ module.exports = {
       if (!slug) return res.status(400).json({ status: 1, pesan: "Slug wajib diisi" });
       let rows = await q(`SELECT ${ARTICLE_COLS}, content, seo_title, seo_description, updated_at FROM news WHERE status = 1 AND slug = ? LIMIT 1`, [newsImageUrl, slug]);
       if (!rows.length) {
-        const old = await q("SELECT slug FROM news WHERE status = 1 AND (slug_old = ? OR slug_old = ?) LIMIT 1", [slug, slug.replace(/-/g, " ")]);
+        const old = await q(`SELECT n.slug FROM news_slug_history h JOIN news n ON n.id = h.news_id
+          WHERE n.status = 1 AND h.slug IN (?, ?) ORDER BY h.id DESC LIMIT 1`, [slug, slug.replace(/-/g, " ")]);
         if (old.length) return res.json({ status: 99, redirect: old[0].slug });
         return res.status(404).json({ status: 1, pesan: "Artikel tidak ditemukan" });
       }

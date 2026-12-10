@@ -116,6 +116,19 @@ export interface Visitor {
   created_at: string;
 }
 
+export interface Account {
+  id: string;
+  username: string;
+  name: string;
+  email: string | null;
+  role: 'superadmin' | 'admin' | 'editor';
+  role_label: string;
+  position: string;
+  active: boolean;
+  created_at: string;
+  last_login_at: string | null;
+}
+
 interface Res<T> {
   status: number;
   pesan?: string;
@@ -178,6 +191,24 @@ export class AdminApi {
   async uploadImage(file: File): Promise<string> {
     const r = await this.post<never>('site/upload', toForm({}, { image: file }));
     return r.url!;
+  }
+
+  /* ----- Akun ----- */
+  async accounts(): Promise<{ data: Account[]; roles: { value: string; label: string }[] }> {
+    const r = await firstValueFrom(this.http.get<{ data: Account[]; roles: { value: string; label: string }[] }>(`${ADMIN_BASE}/accounts`));
+    return r;
+  }
+  createAccount(v: Record<string, unknown>) {
+    return this.post('accounts/create', v);
+  }
+  updateAccount(v: Record<string, unknown>) {
+    return this.post('accounts/update', v);
+  }
+  resetAccountPassword(id: string, password: string) {
+    return this.post('accounts/password', { id, password });
+  }
+  changeOwnPassword(old_password: string, new_password: string) {
+    return this.post<never>('me/password', { old_password, new_password }) as Promise<{ status: number; token?: string }>;
   }
 
   /* ----- Running text ----- */

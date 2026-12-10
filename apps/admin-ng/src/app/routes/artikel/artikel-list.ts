@@ -7,7 +7,7 @@ import { SHARED_IMPORTS } from '@shared';
 import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
-  selector: 'app-berita-list',
+  selector: 'app-artikel-list',
   template: `
     <page-header [content]="phContent" [title]="'Berita'" [action]="action">
       <ng-template #phContent>Artikel di halaman Berita. Artikel <b>Unggulan</b> tampil paling atas.</ng-template>
@@ -43,7 +43,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [...SHARED_IMPORTS],
 })
-export class BeritaList {
+export class ArtikelList {
   private api = inject(AdminApi);
   private msg = inject(NzMessageService);
   private router = inject(Router);

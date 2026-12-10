@@ -15,12 +15,13 @@ const ctrlControlPanel = require("../controllers/adminweb/ctrl-controlpanel");
 const ctrlClient = require("../controllers/adminweb/ctrl-client");
 const ctrlSite = require("../controllers/adminweb/ctrl-site");
 const ctrlPublic = require("../controllers/adminweb/ctrl-public");
+const v2 = require("../controllers/adminweb/ctrl-admin2");
 const publicLimit = rateLimit({ windowMs: 60 * 1000, max: 120 });
 
 const noFile = multer().none();
 // Hanya gambar & video yang boleh di-upload.
-const UPLOAD_EXT = /\.(jpe?g|png|gif|webp|avif|mp4|mov|webm)$/i;
-const UPLOAD_MIME = /^(image\/(jpeg|png|gif|webp|avif)|video\/(mp4|quicktime|webm))$/;
+const UPLOAD_EXT = /\.(jpe?g|png|gif|webp|avif|heic|heif|mp4|mov|m4v|webm)$/i;
+const UPLOAD_MIME = /^(image\/(jpeg|png|gif|webp|avif|heic|heif)|video\/(mp4|quicktime|webm|x-m4v)|application\/octet-stream)$/;
 const anyFile = multer({
 	limits: { fileSize: 100 * 1024 * 1024, files: 10 },
 	fileFilter: (req, file, cb) => {
@@ -58,6 +59,25 @@ admin.get("/accounts", asSuper, ctrlAccount.list);
 admin.post("/accounts/create", asSuper, noFile, ctrlAccount.create);
 admin.post("/accounts/update", asSuper, noFile, ctrlAccount.update);
 admin.post("/accounts/password", asSuper, noFile, ctrlAccount.resetPassword);
+
+// Admin v2 (ID terenkripsi, unggahan otomatis dikecilkan)
+admin.get("/v2/dashboard", v2.dashboard);
+admin.get("/v2/articles", v2.articles);
+admin.get("/v2/article", v2.article);
+admin.post("/v2/article/save", anyFile, v2.saveArticle);
+admin.post("/v2/article/delete", noFile, v2.deleteArticle);
+admin.post("/v2/article/image", anyFile, v2.articleImage);
+admin.get("/v2/keywords", v2.keywords);
+admin.get("/v2/categories", v2.categories);
+admin.post("/v2/category/save", noFile, v2.saveCategory);
+admin.post("/v2/category/reorder", v2.reorderCategories);
+admin.get("/v2/products", v2.products);
+admin.post("/v2/product/save", anyFile, v2.saveProduct);
+admin.post("/v2/product/delete", noFile, v2.deleteProduct);
+admin.get("/v2/galery", v2.galery);
+admin.post("/v2/galery/upload", anyFile, v2.uploadGalery);
+admin.post("/v2/galery/reorder", v2.reorderGalery);
+admin.post("/v2/galery/delete", noFile, v2.deleteGalery);
 
 // running text
 admin.get("/getrunningtext", noFile, ctrlControlPanel.getRunningText);
@@ -124,6 +144,7 @@ router.get("/sitemap.xml", noFile, ctrlClient.setSitemap);
 // ---------- Publik v2 (website Astro): tanpa ID database, selalu berhalaman ----------
 const pub = express.Router();
 pub.use(publicLimit, noFile, (req, res, next) => { res.set("Cache-Control", "public, max-age=60"); next(); });
+pub.post("/visit", visitLimit, ctrlPublic.visit);
 pub.get("/articles", ctrlPublic.articles);
 pub.get("/article", ctrlPublic.article);
 pub.get("/article-index", ctrlPublic.articleIndex);

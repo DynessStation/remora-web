@@ -30,7 +30,7 @@ export function slugify(s: string): string {
 }
 
 @Component({
-  selector: 'app-berita-edit',
+  selector: 'app-artikel-edit',
   template: `
     <page-header [title]="f.id ? 'Ubah berita' : 'Tulis berita'" [autoBreadcrumb]="false" [breadcrumb]="bc" [action]="action">
       <ng-template #bc>
@@ -123,7 +123,7 @@ export function slugify(s: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [...SHARED_IMPORTS, QuillEditorComponent],
 })
-export class BeritaEdit {
+export class ArtikelEdit {
   private api = inject(AdminApi);
   private msg = inject(NzMessageService);
   private router = inject(Router);
