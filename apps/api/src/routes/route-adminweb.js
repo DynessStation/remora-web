@@ -10,10 +10,12 @@ const rateLimit = require("../middleware/rateLimit");
 const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: "Terlalu banyak percobaan login. Coba lagi 15 menit lagi." });
 const partnerLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: "Permintaan terlalu sering. Coba lagi nanti." });
 const visitLimit = rateLimit({ windowMs: 60 * 1000, max: 30 });
-const ctrlLogin = require("../controllers/adminweb/ctrl-login");
+const ctrlAccount = require("../controllers/adminweb/ctrl-account");
 const ctrlControlPanel = require("../controllers/adminweb/ctrl-controlpanel");
 const ctrlClient = require("../controllers/adminweb/ctrl-client");
 const ctrlSite = require("../controllers/adminweb/ctrl-site");
+const ctrlPublic = require("../controllers/adminweb/ctrl-public");
+const publicLimit = rateLimit({ windowMs: 60 * 1000, max: 120 });
 
 const noFile = multer().none();
 // Hanya gambar & video yang boleh di-upload.
@@ -41,11 +43,21 @@ for (const folder of ["products", "news", "galery", "pages"]) {
 }
 
 // ---------- Login admin ----------
-router.post("/adminweb/akun/login", loginLimit, noFile, ctrlLogin.login);
+router.post("/adminweb/akun/login", loginLimit, noFile, ctrlAccount.login);
 
 // ---------- Admin (wajib login) ----------
 const admin = express.Router();
 admin.use(requireAdmin);
+const asAdmin = requireAdmin.role("admin");
+const asSuper = requireAdmin.role("superadmin");
+
+// Akun
+admin.get("/me", ctrlAccount.me);
+admin.post("/me/password", noFile, ctrlAccount.changeOwnPassword);
+admin.get("/accounts", asSuper, ctrlAccount.list);
+admin.post("/accounts/create", asSuper, noFile, ctrlAccount.create);
+admin.post("/accounts/update", asSuper, noFile, ctrlAccount.update);
+admin.post("/accounts/password", asSuper, noFile, ctrlAccount.resetPassword);
 
 // running text
 admin.get("/getrunningtext", noFile, ctrlControlPanel.getRunningText);
@@ -75,7 +87,7 @@ admin.get("/visitorstats", noFile, ctrlControlPanel.getVisitorStats);
 admin.get("/recentvisitors", noFile, ctrlControlPanel.getRecentVisitors);
 
 // partner (berisi data pribadi)
-admin.get("/getpartner", noFile, ctrlControlPanel.getPartner);
+admin.get("/getpartner", asAdmin, noFile, ctrlControlPanel.getPartner);
 
 // galeri
 admin.get("/getgalery", noFile, ctrlControlPanel.getGalery);
@@ -90,7 +102,7 @@ admin.post("/site/section", ctrlSite.adminSaveSection);
 admin.post("/site/section/delete", ctrlSite.adminDeleteSection);
 admin.post("/site/section/reorder", ctrlSite.adminReorderSections);
 admin.get("/site/settings", ctrlSite.adminGetSettings);
-admin.post("/site/settings", ctrlSite.adminSaveSettings);
+admin.post("/site/settings", asAdmin, ctrlSite.adminSaveSettings);
 admin.post("/site/upload", anyFile, ctrlSite.adminUploadImage);
 
 router.use("/adminweb/controlpanel", admin);
@@ -108,6 +120,18 @@ router.get("/client/page", ctrlSite.getPage);
 router.get("/client/sitepages", ctrlSite.getSitePages);
 router.post("/client/requestpartner", partnerLimit, noFile, ctrlClient.addPartner);
 router.get("/sitemap.xml", noFile, ctrlClient.setSitemap);
+
+// ---------- Publik v2 (website Astro): tanpa ID database, selalu berhalaman ----------
+const pub = express.Router();
+pub.use(publicLimit, noFile, (req, res, next) => { res.set("Cache-Control", "public, max-age=60"); next(); });
+pub.get("/articles", ctrlPublic.articles);
+pub.get("/article", ctrlPublic.article);
+pub.get("/article-index", ctrlPublic.articleIndex);
+pub.get("/keywords", ctrlPublic.keywords);
+pub.get("/categories", ctrlPublic.categories);
+pub.get("/products", ctrlPublic.products);
+pub.get("/galery", ctrlPublic.galery);
+router.use("/public", pub);
 
 // Halaman snapshot untuk SEO / preview link berita (dipanggil lewat www.remora.co.id/snap/...)
 const esc = (s) =>

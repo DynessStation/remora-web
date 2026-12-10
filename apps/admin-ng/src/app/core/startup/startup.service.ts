@@ -20,7 +20,7 @@ export const MENUS: Menu[] = [
     group: true,
     children: [
       { text: 'Halaman', link: '/halaman', icon: { type: 'icon', value: 'file-text' } },
-      { text: 'Pengaturan situs', link: '/pengaturan', icon: { type: 'icon', value: 'setting' } },
+      { text: 'Pengaturan situs', link: '/pengaturan', icon: { type: 'icon', value: 'setting' }, acl: 'admin' },
       { text: 'Running text', link: '/running-text', icon: { type: 'icon', value: 'notification' } },
     ],
   },
@@ -36,14 +36,21 @@ export const MENUS: Menu[] = [
     text: 'Konten',
     group: true,
     children: [
-      { text: 'Berita', link: '/berita', icon: { type: 'icon', value: 'read' } },
+      { text: 'Artikel', link: '/artikel', icon: { type: 'icon', value: 'read' } },
       { text: 'Galeri', link: '/galeri', icon: { type: 'icon', value: 'picture' } },
     ],
   },
   {
     text: 'Mitra',
     group: true,
+    acl: 'admin',
     children: [{ text: 'Permintaan mitra', link: '/mitra', icon: { type: 'icon', value: 'team' } }],
+  },
+  {
+    text: 'Sistem',
+    group: true,
+    acl: 'superadmin',
+    children: [{ text: 'Akun admin', link: '/akun', icon: { type: 'icon', value: 'user' } }],
   },
   {
     text: 'Lainnya',
@@ -58,6 +65,13 @@ export const MENUS: Menu[] = [
     ],
   },
 ];
+
+export const ROLE_LABEL: Record<string, string> = { superadmin: 'Super admin', admin: 'Admin', editor: 'Editor konten' };
+const ROLE_SET: Record<string, string[]> = {
+  superadmin: ['editor', 'admin', 'superadmin'],
+  admin: ['editor', 'admin'],
+  editor: ['editor'],
+};
 
 @Injectable()
 export class StartupService {
@@ -80,24 +94,28 @@ export class StartupService {
       year: new Date().getFullYear(),
     });
     this.setUser();
-    this.aclService.setFull(true);
     this.menuService.add(MENUS);
     this.titleService.suffix = 'Admin Remora';
     this.titleService.default = 'Admin Remora';
   }
 
-  /** Nama pengguna disimpan saat login; avatar memakai logo. */
+  /** Nama & hak akses disimpan saat login; menu ikut hak akses (ACL ng-alain). */
   setUser(): void {
-    let username = '';
+    let t: Record<string, unknown> | null = null;
     try {
-      username = (this.tokenService.get()?.['username'] as string) || '';
+      t = this.tokenService.get() as Record<string, unknown> | null;
     } catch {
       this.tokenService.clear();
     }
+    const role = (t?.['role'] as string) || 'editor';
     this.settingService.setUser({
-      name: username || 'Admin',
-      email: 'Administrator',
+      name: (t?.['name'] as string) || (t?.['username'] as string) || 'Admin',
+      email: ROLE_LABEL[role] || 'Admin',
       avatar: './assets/logo.png',
+      role,
     });
+    this.aclService.setFull(false);
+    this.aclService.setRole(ROLE_SET[role] || ['editor']);
+    this.menuService.resume();
   }
 }

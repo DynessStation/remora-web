@@ -15,6 +15,9 @@ interface LoginRes {
   status: number;
   pesan: string;
   token?: string;
+  username?: string;
+  name?: string;
+  role?: string;
 }
 
 @Component({
@@ -94,7 +97,7 @@ export class UserLoginComponent {
       .subscribe({
         next: (res) => {
           if (!res.token) return this.error.set(res.pesan || 'Login gagal');
-          this.tokenService.set({ token: res.token, username: this.form.getRawValue().username });
+          this.tokenService.set({ token: res.token, username: res.username, name: res.name, role: res.role });
           this.startupSrv.setUser();
           let url = this.tokenService.referrer?.url || '/';
           if (url.includes('/passport')) url = '/';
