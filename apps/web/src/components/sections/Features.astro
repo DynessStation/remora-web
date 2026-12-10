@@ -1,0 +1,35 @@
+---
+import { fa, list, rich } from "../../lib/rich";
+interface Item { icon?: string; title?: string; summary?: string; detail?: string; link?: string }
+interface Props { eyebrow?: string; title?: string; items?: Item[] }
+const { eyebrow, title } = Astro.props;
+const items = list<Item>(Astro.props.items);
+const col = items.length % 3 === 0 && items.length % 4 !== 0 ? "col-lg-4" : "col-lg-3";
+const uid = Math.random().toString(36).slice(2, 7);
+---
+<div class="container-xxl py-3">
+  <div class="container">
+    {(eyebrow || title) && <div class="text-center">
+      {eyebrow && <h6 class="text-primary text-uppercase">{eyebrow}</h6>}
+      {title && <h1 class="mb-5">{title}</h1>}
+    </div>}
+    <div class="row g-4">
+      {items.map((it, i) => (
+        <div class={`${col} col-md-6 wow fadeInUp`} data-wow-delay={`${0.1 + i * 0.2}s`}>
+          <div class={`d-flex py-3 px-4${i % 2 ? " bg-light" : ""}`}>
+            <i class={`${fa(it.icon)} fa-2x text-primary flex-shrink-0`}></i>
+            <div class="ps-4">
+              <h5 class="mb-3">{it.title}</h5>
+              {it.summary && <p class="short-text">{it.summary}</p>}
+              {it.detail && <>
+                <div class="expand-container" id={`d-${uid}-${i}`} set:html={rich(it.detail)} />
+                <a class="text-secondary border-bottom toggle-btn" role="button" tabindex="0" onclick={`toggleDetail('d-${uid}-${i}', this)`}>Selengkapnya</a>
+              </>}
+              {!it.detail && it.link && <a class="text-secondary border-bottom" href={it.link}>Lebih Lanjut</a>}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+---
+import { list } from "../../lib/rich";
+interface Col { title?: string; points?: { text?: string }[] }
+interface Props { title?: string; columns?: Col[] }
+const { title } = Astro.props;
+const cols = list<Col>(Astro.props.columns);
+const w = cols.length >= 3 ? "col-lg-4" : cols.length === 2 ? "col-lg-6" : "col-12";
+---
+<div class="container-fluid fact bg-dark my-5 py-5">
+  <div class="container">
+    <div class="row g-4">
+      {title && <div class="col-12 text-center wow fadeIn"><h2 class="text-white mb-4">{title}</h2></div>}
+      {cols.map((c) => (
+        <div class={`${w} text-white wow fadeIn`}>
+          {c.title && <h4 class="text-warning mb-3">{c.title}</h4>}
+          <ul class="mb-0 ps-3">{list<{ text?: string }>(c.points).map((p) => <li>{p.text}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

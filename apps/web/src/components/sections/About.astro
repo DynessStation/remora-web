@@ -1,0 +1,36 @@
+---
+import { list, rich } from "../../lib/rich";
+interface Props { eyebrow?: string; title?: string; body?: string; image?: string; badge_title?: string; badge_sub?: string; points?: { title?: string; text?: string }[] }
+const { eyebrow, title, body, image, badge_title, badge_sub } = Astro.props;
+const points = list<{ title?: string; text?: string }>(Astro.props.points);
+---
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="row g-5">
+      {image && <div class="col-lg-6 pt-4" style="min-height: 400px">
+        <div class="position-relative h-100 wow fadeIn">
+          <img class="position-absolute img-fluid w-100 h-100" src={image} alt="" loading="lazy" style="object-fit: cover" />
+          {badge_title && <div class="position-absolute top-0 end-0 mt-n4 me-n4 py-4 px-5" style="background: rgba(0, 0, 0, 0.08)">
+            <h1 class="display-4 text-white mb-0">{badge_title}</h1>
+            {badge_sub && <h4 class="text-white">{badge_sub}</h4>}
+          </div>}
+        </div>
+      </div>}
+      <div class={image ? "col-lg-6" : "col-12"}>
+        {eyebrow && <h6 class="text-primary text-uppercase">{eyebrow}</h6>}
+        {title && <h1 class="mb-4">{title}</h1>}
+        {body && <div class="mb-4" set:html={rich(body)} />}
+        <div class="row g-4 mb-3 pb-3">
+          {points.map((p, i) => (
+            <div class="col-12 wow fadeIn">
+              <div class="d-flex">
+                <div class="bg-light d-flex flex-shrink-0 align-items-center justify-content-center mt-1" style="width: 45px; height: 45px"><span class="fw-bold text-secondary">{String(i + 1).padStart(2, "0")}</span></div>
+                <div class="ps-3"><h6>{p.title}</h6><span>{p.text}</span></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

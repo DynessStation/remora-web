@@ -5,6 +5,18 @@ import PageHeader from "./sections/PageHeader.astro";
 import SuperiorProducts from "./sections/SuperiorProducts.astro";
 import Galery from "./sections/Galery.astro";
 import CareerList from "./sections/CareerList.astro";
+import Slider from "./sections/Slider.astro";
+import Features from "./sections/Features.astro";
+import ImageBanner from "./sections/ImageBanner.astro";
+import About from "./sections/About.astro";
+import Columns from "./sections/Columns.astro";
+import ServiceTabs from "./sections/ServiceTabs.astro";
+import PartnerForm from "./sections/PartnerForm.astro";
+import Contact from "./sections/Contact.astro";
+import Faq from "./sections/Faq.astro";
+import Cards from "./sections/Cards.astro";
+import Text from "./sections/Text.astro";
+import Message from "./sections/Message.astro";
 interface Props { sections: Section[] }
 const { sections } = Astro.props;
 ---
@@ -14,6 +26,18 @@ const { sections } = Astro.props;
     case "superior_products": return <SuperiorProducts {...s.data} />;
     case "galery": return <Galery />;
     case "career_list": return <CareerList {...s.data} />;
+    case "slider": return <Slider {...s.data} />;
+    case "features": return <Features {...s.data} />;
+    case "image_banner": return <ImageBanner {...s.data} />;
+    case "about": return <About {...s.data} />;
+    case "columns": return <Columns {...s.data} />;
+    case "service_tabs": return <ServiceTabs {...s.data} />;
+    case "partner_form": return <PartnerForm {...s.data} />;
+    case "contact": return <Contact {...s.data} />;
+    case "faq": return <Faq {...s.data} />;
+    case "cards": return <Cards {...s.data} />;
+    case "text": return <Text {...s.data} />;
+    case "message": return <Message {...s.data} />;
     case "html": return <Fragment set:html={s.data?.html ?? ""} />;
     default: return null;
   }

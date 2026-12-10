@@ -20,5 +20,8 @@
     "multer": "^2.5.0",
     "mysql": "^2.18.1",
     "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "node-html-parser": "^9.0.17"
   }
 }

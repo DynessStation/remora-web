@@ -1,0 +1,24 @@
+---
+import { list } from "../../lib/rich";
+interface Props { slides?: { image?: string; alt?: string; link?: string }[] }
+const slides = list<{ image?: string; alt?: string; link?: string }>(Astro.props.slides).filter((s) => s.image);
+const id = `slider-${Math.random().toString(36).slice(2, 7)}`;
+---
+{slides.length > 0 && (
+  <div class="container-fluid p-0 mb-5">
+    <div id={id} class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        {slides.map((s, i) => (
+          <div class={`carousel-item${i === 0 ? " active" : ""}`}>
+            {s.link ? <a href={s.link}><img class="w-100" src={s.image} alt={s.alt || ""} loading={i ? "lazy" : "eager"} /></a>
+                    : <img class="w-100" src={s.image} alt={s.alt || ""} loading={i ? "lazy" : "eager"} fetchpriority={i ? undefined : "high"} />}
+          </div>
+        ))}
+      </div>
+      {slides.length > 1 && <>
+        <button class="carousel-control-prev" type="button" data-bs-target={`#${id}`} data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Sebelumnya</span></button>
+        <button class="carousel-control-next" type="button" data-bs-target={`#${id}`} data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Berikutnya</span></button>
+      </>}
+    </div>
+  </div>
+)}

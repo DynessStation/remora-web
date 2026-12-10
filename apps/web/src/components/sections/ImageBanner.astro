@@ -1,0 +1,7 @@
+---
+interface Props { image?: string; alt?: string }
+const { image, alt } = Astro.props;
+---
+{image && <div class="container-xxl fact-2 bg-dark py-3">
+  <div class="container"><img class="img-fluid w-100 wow fadeIn" src={image} alt={alt || ""} loading="lazy" style="object-fit: cover" /></div>
+</div>}

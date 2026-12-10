@@ -1,0 +1,30 @@
+---
+import { list, rich } from "../../lib/rich";
+interface Props { title?: string; intro?: string; items?: { q?: string; a?: string }[] }
+const { title, intro } = Astro.props;
+const items = list<{ q?: string; a?: string }>(Astro.props.items).filter((x) => x.q);
+const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: rich(x.a).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() } })) };
+---
+<div class="container-xxl py-5">
+  <div class="container">
+    {(title || intro) && <div class="text-center mb-5">{title && <h2 class="mb-3">{title}</h2>}{intro && <p>{intro}</p>}</div>}
+    <div class="faq-list">
+      {items.map((x, i) => (
+        <details class="faq-item" open={i === 0}>
+          <summary>{x.q}</summary>
+          <div class="faq-a" set:html={rich(x.a)} />
+        </details>
+      ))}
+    </div>
+  </div>
+</div>
+{items.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+<style>
+  .faq-list { max-width: 900px; margin: 0 auto; }
+  .faq-item { border: 1px solid #e5e5e5; border-radius: 6px; margin-bottom: 10px; background: #fff; }
+  .faq-item summary { cursor: pointer; padding: 16px 20px; font-weight: 600; list-style: none; position: relative; padding-right: 44px; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--bs-primary, #d81324); }
+  .faq-item[open] summary::after { content: "–"; }
+  .faq-a { padding: 0 20px 16px; }
+</style>

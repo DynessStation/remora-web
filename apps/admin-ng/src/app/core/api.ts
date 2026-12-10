@@ -6,7 +6,7 @@ import { SILENT } from './net/default.interceptor';
 
 /* ---------------- Tipe data ---------------- */
 
-export type SectionType = 'page_header' | 'html' | 'superior_products' | 'galery' | 'career_list';
+export type SectionType = string;
 
 export interface SitePageSummary {
   id: number;
@@ -56,14 +56,6 @@ export interface SiteSettings {
   hours: Array<{ days: string; time: string }>;
   footerCredit?: { text: string; url: string; year: string };
 }
-
-export const SECTION_TYPES: Array<{ type: SectionType; label: string; hint: string; icon: string }> = [
-  { type: 'page_header', label: 'Header halaman', hint: 'Judul besar dengan gambar latar di atas halaman', icon: 'picture' },
-  { type: 'html', label: 'Konten bebas (HTML)', hint: 'Teks, gambar, kartu, dsb. Ditulis dalam HTML dengan class Bootstrap', icon: 'code' },
-  { type: 'superior_products', label: 'Produk unggulan', hint: 'Carousel produk yang ditandai unggulan di menu Produk', icon: 'star' },
-  { type: 'galery', label: 'Galeri foto & video', hint: 'Isi diambil dari menu Galeri', icon: 'appstore' },
-  { type: 'career_list', label: 'Daftar lowongan', hint: 'Isi diambil dari data karier', icon: 'solution' },
-];
 
 export interface Category {
   id: string;

@@ -1,6 +1,7 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
-import { AdminApi, SECTION_TYPES, SectionType, SitePage, SiteSection, errMsg } from '@core';
+import { ACLService } from '@delon/acl';
+import { AdminApi, BLOCKS, SectionType, SitePage, SiteSection, blockDef, errMsg } from '@core';
 import { environment } from '@env/environment';
 import { ImageField, SHARED_IMPORTS } from '@shared';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -9,15 +10,6 @@ import { NzModalService } from 'ng-zorro-antd/modal';
 import { pagePath } from './page-list';
 import { SectionModal } from './section-modal';
 
-const DEFAULTS: Record<SectionType, Record<string, any>> = {
-  page_header: { title: '', subtitle: 'PT Remora Era Mandiri | Non Asbestos Brake', image: '/img/carousel-bg-7.jpg' },
-  html: {
-    html: '<div class="container-xxl py-5">\n  <div class="container">\n    <h2 class="mb-3">Judul</h2>\n    <p>Isi teks…</p>\n  </div>\n</div>',
-  },
-  superior_products: { eyebrow: '// Produk //', title: 'Beberapa Produk Unggulan!' },
-  galery: {},
-  career_list: { title: 'Peluang Karir', intro: '' },
-};
 
 @Component({
   selector: 'app-page-editor',
@@ -45,9 +37,9 @@ const DEFAULTS: Record<SectionType, Record<string, any>> = {
               <nz-dropdown-menu #addMenu="nzDropdownMenu">
                 <ul nz-menu>
                   @for (t of types; track t.type) {
-                    <li nz-menu-item (click)="create(t.type)">
+                    <li nz-menu-item (click)="create(t.type)" class="add-item">
                       <nz-icon [nzType]="t.icon" class="mr-sm" />
-                      <span>{{ t.label }}</span>
+                      <span><b>{{ t.label }}</b><br /><small class="text-grey">{{ t.hint }}</small></span>
                     </li>
                   }
                 </ul>
@@ -161,7 +153,8 @@ export class PageEditor {
   private msg = inject(NzMessageService);
   id = input.required<string>();
   site = environment['siteUrl'];
-  types = SECTION_TYPES;
+  private acl = inject(ACLService);
+  types = BLOCKS.filter((b) => !b.advanced || this.acl.can('superadmin'));
   page = signal<SitePage | null>(null);
   sections = signal<SiteSection[]>([]);
   saving = signal(false);
@@ -172,10 +165,10 @@ export class PageEditor {
   }
 
   typeName(t: string): string {
-    return SECTION_TYPES.find((x) => x.type === t)?.label ?? t;
+    return blockDef(t)?.label ?? t;
   }
   typeIcon(t: string): string {
-    return SECTION_TYPES.find((x) => x.type === t)?.icon ?? 'block';
+    return blockDef(t)?.icon ?? 'block';
   }
 
   async load(id: number): Promise<void> {
@@ -229,7 +222,7 @@ export class PageEditor {
   }
 
   create(type: SectionType): void {
-    this.open({ type, label: this.typeName(type), data: structuredClone(DEFAULTS[type]), status: 1 }, `Tambah bagian · ${this.typeName(type)}`);
+    this.open({ type, label: this.typeName(type), data: structuredClone(blockDef(type)?.defaults ?? {}), status: 1 }, `Tambah bagian · ${this.typeName(type)}`);
   }
 
   toggle(s: SiteSection, on: boolean): void {

@@ -11,7 +11,8 @@ const pool = mysql.createPool(config);
 const q = (sql, params = []) =>
 	new Promise((resolve, reject) => pool.query(sql, params, (err, rows) => (err ? reject(err) : resolve(rows))));
 
-const SECTION_TYPES = ["page_header", "html", "superior_products", "galery", "career_list"];
+const SECTION_TYPES = ["page_header", "html", "superior_products", "galery", "career_list", "slider", "features", "image_banner", "about", "columns",
+	"service_tabs", "partner_form", "contact", "faq", "cards", "text", "message"];
 const MAX_DATA = 300 * 1024;
 
 const parse = (s, fallback) => {
@@ -148,6 +149,8 @@ module.exports = {
 	async adminSaveSection(req, res) {
 		const b = req.body || {};
 		if (!SECTION_TYPES.includes(b.type)) return bad(res, "Jenis bagian tidak dikenal");
+		// Kode HTML bebas hanya boleh diubah superadmin (mencegah skrip berbahaya dari akun lain).
+		if (b.type === "html" && req.account?.role !== "superadmin") return bad(res, "Bagian kode HTML hanya bisa diubah Super admin");
 		const data = typeof b.data === "string" ? parse(b.data, null) : b.data;
 		if (!data || typeof data !== "object" || Array.isArray(data)) return bad(res, "Isi bagian tidak valid");
 		const json = JSON.stringify(data);
@@ -238,15 +241,12 @@ module.exports = {
 	async adminUploadImage(req, res) {
 		const file = (req.files || [])[0];
 		if (!file) return bad(res, "File gambar wajib diisi");
-		if (!/^image\//.test(file.mimetype)) return bad(res, "Hanya file gambar");
-		const ext = path.extname(file.originalname).toLowerCase().replace(/[^.a-z0-9]/g, "");
-		const name = `page_${Date.now()}_${Math.random().toString(36).slice(2, 8)}${ext}`;
 		try {
-			const dir = path.join(imagesDir, "pages");
-			fs.mkdirSync(dir, { recursive: true });
-			fs.writeFileSync(path.join(dir, name), file.buffer);
-			res.json({ status: 99, url: `${publicBaseUrl}/images/pages/${name}` });
+			// Otomatis dikecilkan (maks 1920 px) dan diubah ke WebP.
+			const img = await require("../../lib/media").saveImage(file, "page");
+			res.json({ status: 99, url: `${publicBaseUrl}/images/pages/${img.name}`, width: img.width, height: img.height });
 		} catch (err) {
+			if (err.status) return bad(res, err.message);
 			fail(res, err);
 		}
 	},

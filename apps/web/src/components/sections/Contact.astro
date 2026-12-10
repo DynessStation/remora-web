@@ -1,0 +1,38 @@
+---
+import { list, rich } from "../../lib/rich";
+interface Props { eyebrow?: string; title?: string; whatsapp?: { text?: string }[]; emails?: { text?: string }[]; address?: string; address2?: string; map_query?: string }
+const { eyebrow, title, address, address2, map_query } = Astro.props;
+const wa = list<{ text?: string }>(Astro.props.whatsapp).map((x) => x.text).filter(Boolean) as string[];
+const mails = list<{ text?: string }>(Astro.props.emails).map((x) => x.text).filter(Boolean) as string[];
+const waLink = (t: string) => { const d = t.replace(/\D/g, "").replace(/^0/, "62"); return d.length > 8 ? `https://wa.me/${d}` : undefined; };
+---
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="text-center wow fadeInUp">
+      {eyebrow && <h6 class="text-primary text-uppercase">{eyebrow}</h6>}
+      {title && <h1 class="mb-5">{title}</h1>}
+    </div>
+    <div class="row g-4">
+      <div class="col-12">
+        <div class="row gy-4">
+          {wa.length > 0 && <div class="col-md-6"><div class="bg-light d-flex flex-column justify-content-center p-4 h-100">
+            <h5 class="text-uppercase">// Whatsapp //</h5>
+            {wa.map((t) => <p class="m-0"><i class="fab fa-whatsapp text-primary me-2"></i>{waLink(t) ? <a href={waLink(t)} target="_blank" rel="noopener">{t}</a> : t}</p>)}
+          </div></div>}
+          {mails.length > 0 && <div class="col-md-6"><div class="bg-light d-flex flex-column justify-content-center p-4 h-100">
+            <h5 class="text-uppercase">// Email //</h5>
+            {mails.map((m) => <p class="m-0"><i class="fa fa-envelope-open text-primary me-2"></i><a href={`mailto:${m}`}>{m}</a></p>)}
+          </div></div>}
+        </div>
+      </div>
+      {map_query && <div class="col-md-6 wow fadeIn">
+        <iframe class="position-relative rounded w-100 h-100" style="min-height: 350px; border: 0" loading="lazy" title="Peta lokasi"
+          src={`https://maps.google.com/maps?hl=id&q=${encodeURIComponent(map_query)}&z=14&output=embed`}></iframe>
+      </div>}
+      <div class={map_query ? "col-md-6" : "col-12"}>
+        {address && <div class="mb-4" set:html={rich(address)} />}
+        {address2 && <div class="mb-4" set:html={rich(address2)} />}
+      </div>
+    </div>
+  </div>
+</div>

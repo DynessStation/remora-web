@@ -1,0 +1,23 @@
+---
+import { fa, list, rich } from "../../lib/rich";
+interface Item { icon?: string; title?: string; body?: string; button_label?: string; button_link?: string }
+interface Props { title?: string; intro?: string; items?: Item[] }
+const { title, intro } = Astro.props;
+const items = list<Item>(Astro.props.items);
+---
+<div class="container-xxl py-5">
+  <div class="container">
+    {(title || intro) && <div class="text-center mb-5">{title && <h2 class="mb-3">{title}</h2>}{intro && <p>{intro}</p>}</div>}
+    <div class="row g-4">
+      {items.map((c) => (
+        <div class="col-lg-6">
+          <div class="card shadow-sm border-0 h-100"><div class="card-body">
+            <h5 class="card-title">{c.icon && <i class={`${fa(c.icon)} text-primary me-2`}></i>}{c.title}</h5>
+            <div set:html={rich(c.body)} />
+            {c.button_label && c.button_link && <a href={c.button_link} class="btn btn-outline-primary btn-sm">{c.button_label}</a>}
+          </div></div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

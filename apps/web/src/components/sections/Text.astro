@@ -1,0 +1,12 @@
+---
+import { rich } from "../../lib/rich";
+interface Props { title?: string; intro?: string; body?: string }
+const { title, intro, body } = Astro.props;
+---
+<div class="container-xxl py-5">
+  <div class="container text-block">
+    {(title || intro) && <div class="text-center mb-5">{title && <h2 class="mb-3">{title}</h2>}{intro && <p>{intro}</p>}</div>}
+    <div set:html={rich(body)} />
+  </div>
+</div>
+<style>.text-block { max-width: 900px; } .text-block :global(h3), .text-block :global(h4) { margin-top: 1.5rem; }</style>

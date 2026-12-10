@@ -1,0 +1,34 @@
+---
+import { fa, list } from "../../lib/rich";
+interface Item { icon?: string; title?: string; image?: string }
+interface Props { eyebrow?: string; items?: Item[] }
+const { eyebrow } = Astro.props;
+const items = list<Item>(Astro.props.items);
+const uid = Math.random().toString(36).slice(2, 7);
+---
+<div class="container-xxl service py-5">
+  <div class="container">
+    {eyebrow && <div class="text-center wow fadeInUp"><h6 class="text-primary text-uppercase">{eyebrow}</h6></div>}
+    <div class="row g-4 wow fadeInUp">
+      <div class="col-lg-4">
+        <div class="nav w-100 nav-pills me-4" role="tablist">
+          {items.map((it, i) => (
+            <button class={`nav-link w-100 d-flex align-items-center text-start p-4 ${i === items.length - 1 ? "mb-0" : "mb-4"}${i === 0 ? " active" : ""}`}
+              data-bs-toggle="pill" data-bs-target={`#tab-${uid}-${i}`} type="button" role="tab" aria-selected={i === 0 ? "true" : "false"}>
+              <i class={`${fa(it.icon)} fa-2x me-3`}></i><h4 class="m-0">{it.title}</h4>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="tab-content w-100">
+          {items.map((it, i) => (
+            <div class={`tab-pane fade${i === 0 ? " show active" : ""}`} id={`tab-${uid}-${i}`} role="tabpanel">
+              <div class="service-img">{it.image && <img class="img-fluid w-100" src={it.image} alt={it.title || ""} loading="lazy" />}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -16,7 +16,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
       <input nz-input [ngModel]="value()" (ngModelChange)="value.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="/img/contoh.jpg atau unggah" [attr.aria-label]="label()" />
       <button nz-button type="button" (click)="file.click()" [nzLoading]="busy()"><nz-icon nzType="upload" /> Unggah</button>
     </nz-input-group>
-    <input #file type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="upload($event)" />
+    <input #file type="file" accept="image/*" hidden (change)="upload($event)" />
     @if (hint()) {
       <div class="hint">{{ hint() }}</div>
     }
@@ -50,8 +50,8 @@ export class ImageField {
     const f = input.files?.[0];
     input.value = '';
     if (!f) return;
-    if (f.size > 5 * 1024 * 1024) {
-      this.msg.warning('Maksimal 5 MB per gambar');
+    if (f.size > 15 * 1024 * 1024) {
+      this.msg.warning('Maksimal 15 MB per gambar');
       return;
     }
     this.busy.set(true);
