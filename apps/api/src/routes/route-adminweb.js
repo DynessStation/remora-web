@@ -58,7 +58,7 @@ admin.post("/updatecategoryproduct", noFile, ctrlControlPanel.updateCategoryProd
 admin.post("/addcategoryproduct", noFile, ctrlControlPanel.addCategoryProduct);
 admin.get("/getproduct", noFile, ctrlControlPanel.getProduct);
 admin.get("/getproductbyid", noFile, ctrlControlPanel.getProductById);
-admin.post("/updateproduct", noFile, ctrlControlPanel.updateProduct);
+admin.post("/updateproduct", anyFile, ctrlControlPanel.updateProduct);
 admin.post("/addproduct", anyFile, ctrlControlPanel.addProduct);
 admin.post("/deleteproduct", noFile, ctrlControlPanel.deleteProduct);
 

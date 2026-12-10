@@ -526,6 +526,13 @@ module.exports = {
 		const idcategoryproduct = await configFungsi.decrypt(body.idcategoryproduct, encValidateCategoryProduct);
 		const idproduct = await configFungsi.decrypt(body.idproduct, encValidateProduct);
 		const {name, description, price, is_pricedisplayed, is_superior} = body;
+		// Gambar baru opsional saat edit produk.
+		let newImage = null;
+		const upImage = req.files && req.files[0];
+		if (upImage) {
+			newImage = "remora_product_" + Date.now() + "_" + String(name || "produk").replace(/\s+/g, "").toLowerCase().replace(/[^a-z0-9]/g, "") + ".png";
+			fs.writeFileSync(path.join(IMAGES_DIR, "products", newImage), upImage.buffer);
+		}
 
 		const queryCheckIdCategory = `
       SELECT 
@@ -579,7 +586,7 @@ module.exports = {
 					} else {
 						const queryUpdateData = `
               UPDATE product
-              SET id_categoryproduct = ${pool.escape(idcategoryproduct)}, name = ${pool.escape(name)}, description = ${pool.escape(description)}, price = ${pool.escape(price)}, is_pricedisplayed = ${pool.escape(is_pricedisplayed)}, is_superior = ${pool.escape(is_superior)}
+              SET id_categoryproduct = ${pool.escape(idcategoryproduct)}, name = ${pool.escape(name)}, description = ${pool.escape(description)}, price = ${pool.escape(price)}, is_pricedisplayed = ${pool.escape(is_pricedisplayed)}, is_superior = ${pool.escape(is_superior)}${newImage ? `, image = ${pool.escape(newImage)}` : ""}
               WHERE id = ${pool.escape(idproduct)} AND status = 1
             `;
 

@@ -1,4 +1,13 @@
+import { Environment } from '@delon/theme';
+
 export const environment = {
-  apiUrl: 'https://webapi.remora.co.id',
-  siteUrl: 'https://www.remora.co.id',
-};
+  production: false,
+  useHash: false,
+  /** Alamat website publik (untuk tombol "Lihat website" dan pratinjau). */
+  siteUrl: 'http://localhost:4321',
+  api: {
+    baseUrl: 'http://localhost:9100/',
+    refreshTokenEnabled: false,
+    refreshTokenType: 're-request',
+  },
+} as Environment & { siteUrl: string };
