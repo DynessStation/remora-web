@@ -129,6 +129,62 @@ export interface Account {
   last_login_at: string | null;
 }
 
+export interface Article {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  thumbnail: string | null;
+  author: string;
+  keywords: string[];
+  featured: boolean;
+  seo_title: string | null;
+  seo_description: string | null;
+  created_at: string;
+  updated_at: string | null;
+  content?: string;
+}
+export interface CategoryV2 {
+  id: string;
+  name: string;
+  roworder: number;
+  total: number;
+}
+export interface ProductV2 {
+  id: string;
+  name: string;
+  slug: string;
+  image: string | null;
+  description: string;
+  price: number;
+  show_price: boolean;
+  superior: boolean;
+  category_id: string | null;
+  category: string | null;
+}
+export interface GaleryV2 {
+  id: string;
+  type: 'foto' | 'video';
+  url: string;
+  poster: string | null;
+  size: number;
+  width: number | null;
+  height: number | null;
+  processing: boolean;
+}
+export interface Dashboard {
+  visitors: { today: number; week: number; month: number; last_month: number; total: number };
+  daily: { date: string; total: number }[];
+  devices: Record<string, number>;
+  pages: { path: string; n: number }[];
+  referrers: { referrer: string; n: number }[];
+  health: Record<string, number | string | null>;
+}
+export interface Paged<T> {
+  data: T[];
+  total: number;
+}
+
 interface Res<T> {
   status: number;
   pesan?: string;
@@ -191,6 +247,65 @@ export class AdminApi {
   async uploadImage(file: File): Promise<string> {
     const r = await this.post<never>('site/upload', toForm({}, { image: file }));
     return r.url!;
+  }
+
+  /* ----- v2 ----- */
+  private raw<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
+    return firstValueFrom(this.http.get<T>(`${ADMIN_BASE}/v2/${path}`, { params }));
+  }
+  dashboard() {
+    return this.get<Dashboard>('v2/dashboard');
+  }
+  articles(params: Record<string, string | number>) {
+    return this.raw<Paged<Article>>('articles', params);
+  }
+  article(id: string) {
+    return this.get<Article>('v2/article', { id });
+  }
+  saveArticle(v: Record<string, unknown>, thumbnail?: File | null) {
+    return this.post<never>('v2/article/save', toForm(v, { thumbnail })) as Promise<{ status: number; slug?: string; id?: string }>;
+  }
+  deleteArticle(id: string) {
+    return this.post('v2/article/delete', toForm({ id }));
+  }
+  async articleImage(file: File): Promise<string> {
+    const r = await this.post<never>('v2/article/image', toForm({}, { image: file }));
+    return r.url!;
+  }
+  keywordHistory() {
+    return this.get<{ keyword: string; total: number }[]>('v2/keywords');
+  }
+  categoriesV2() {
+    return this.get<CategoryV2[]>('v2/categories');
+  }
+  saveCategoryV2(v: { id?: string; name: string }) {
+    return this.post('v2/category/save', toForm(v));
+  }
+  reorderCategories(ids: string[]) {
+    return this.post('v2/category/reorder', { ids });
+  }
+  products(params: Record<string, string | number>) {
+    return this.raw<Paged<ProductV2>>('products', params);
+  }
+  saveProduct(v: Record<string, unknown>, image?: File | null) {
+    return this.post('v2/product/save', toForm(v, { image }));
+  }
+  deleteProductV2(id: string) {
+    return this.post('v2/product/delete', toForm({ id }));
+  }
+  async galeryV2(): Promise<{ data: GaleryV2[]; max: number }> {
+    return firstValueFrom(this.http.get<{ data: GaleryV2[]; max: number }>(`${ADMIN_BASE}/v2/galery`));
+  }
+  uploadGalery(files: File[]) {
+    const fd = new FormData();
+    for (const f of files) fd.append('file', f);
+    return this.post('v2/galery/upload', fd);
+  }
+  reorderGalery(ids: string[]) {
+    return this.post('v2/galery/reorder', { ids });
+  }
+  deleteGaleryV2(id: string) {
+    return this.post('v2/galery/delete', toForm({ id }));
   }
 
   /* ----- Akun ----- */

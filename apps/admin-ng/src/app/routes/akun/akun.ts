@@ -97,10 +97,10 @@ const ROLE_HELP: Record<string, string> = {
             <nz-form-item>
               <nz-form-label nzRequired>Password awal</nz-form-label>
               <nz-form-control nzExtra="Minimal 10 karakter, ada huruf dan angka. Berikan ke pemilik akun lewat jalur pribadi.">
-                <nz-input-group [nzSuffix]="gen">
+                <nz-input-wrapper>
                   <input nz-input name="password" [(ngModel)]="f.password" autocomplete="new-password" />
-                </nz-input-group>
-                <ng-template #gen><a (click)="f.password = randomPassword()">Buat acak</a></ng-template>
+                  <a nzInputSuffix (click)="f.password = randomPassword()">Buat acak</a>
+                </nz-input-wrapper>
               </nz-form-control>
             </nz-form-item>
           } @else {
@@ -118,10 +118,10 @@ const ROLE_HELP: Record<string, string> = {
       [nzOkLoading]="busy()" (nzOnOk)="savePassword()" (nzOnCancel)="pwFor.set(null)">
       <ng-container *nzModalContent>
         <p class="text-grey">Setelah diganti, akun ini otomatis keluar dari semua perangkat dan harus login dengan password baru.</p>
-        <nz-input-group [nzSuffix]="gen2">
+        <nz-input-wrapper>
           <input nz-input [(ngModel)]="newPassword" autocomplete="new-password" placeholder="Password baru" />
-        </nz-input-group>
-        <ng-template #gen2><a (click)="newPassword = randomPassword()">Buat acak</a></ng-template>
+          <a nzInputSuffix (click)="newPassword = randomPassword()">Buat acak</a>
+        </nz-input-wrapper>
       </ng-container>
     </nz-modal>
   `,

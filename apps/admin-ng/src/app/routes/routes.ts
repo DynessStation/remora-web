@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { startPageGuard } from '@core';
+import { aclCanActivate } from '@delon/acl';
 import { authJWTCanActivate, authJWTCanActivateChild } from '@delon/auth';
 
 import { DashboardComponent } from './dashboard/dashboard.component';
@@ -21,7 +22,7 @@ export const routes: Routes = [
           { path: ':id', loadComponent: () => import('./halaman/page-editor').then((m) => m.PageEditor), data: { title: 'Edit halaman' } },
         ],
       },
-      { path: 'pengaturan', loadComponent: () => import('./pengaturan/settings').then((m) => m.SettingsPage), data: { title: 'Pengaturan situs' } },
+      { path: 'pengaturan', loadComponent: () => import('./pengaturan/settings').then((m) => m.SettingsPage), canActivate: [aclCanActivate], data: { title: 'Pengaturan situs', guard: 'admin', guard_url: '/exception/403' } },
       { path: 'running-text', loadComponent: () => import('./running-text/running-text').then((m) => m.RunningTextPage), data: { title: 'Running text' } },
       { path: 'produk', loadComponent: () => import('./produk/produk').then((m) => m.ProdukPage), data: { title: 'Produk' } },
       { path: 'kategori', loadComponent: () => import('./kategori/kategori').then((m) => m.KategoriPage), data: { title: 'Kategori produk' } },
@@ -34,9 +35,9 @@ export const routes: Routes = [
         ],
       },
       { path: 'berita', redirectTo: 'artikel', pathMatch: 'prefix' },
-      { path: 'akun', loadComponent: () => import('./akun/akun').then((m) => m.AkunPage), data: { title: 'Akun admin' } },
+      { path: 'akun', loadComponent: () => import('./akun/akun').then((m) => m.AkunPage), canActivate: [aclCanActivate], data: { title: 'Akun admin', guard: 'superadmin', guard_url: '/exception/403' } },
       { path: 'galeri', loadComponent: () => import('./galeri/galeri').then((m) => m.GaleriPage), data: { title: 'Galeri' } },
-      { path: 'mitra', loadComponent: () => import('./mitra/mitra').then((m) => m.MitraPage), data: { title: 'Permintaan mitra' } },
+      { path: 'mitra', loadComponent: () => import('./mitra/mitra').then((m) => m.MitraPage), canActivate: [aclCanActivate], data: { title: 'Permintaan mitra', guard: 'admin', guard_url: '/exception/403' } },
       { path: 'exception', loadChildren: () => import('./exception/routes').then((m) => m.routes) },
     ],
   },

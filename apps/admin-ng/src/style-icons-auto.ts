@@ -3,39 +3,25 @@
  */
 
 import {
-  ArrowDownOutline,
-  ArrowUpOutline,
   CameraOutline,
   CloudUploadOutline,
-  ExportOutline,
   EyeInvisibleOutline,
   FullscreenExitOutline,
   FullscreenOutline,
-  GlobalOutline,
-  HolderOutline,
-  LockOutline,
   LogoutOutline,
-  PictureOutline,
-  SaveOutline,
-  UserOutline,
+  PlayCircleFill,
+  WarningFill,
   WhatsAppOutline,
 } from '@ant-design/icons-angular/icons';
 
 export const ICONS_AUTO = [
-  ArrowDownOutline,
-  ArrowUpOutline,
   CameraOutline,
   CloudUploadOutline,
-  ExportOutline,
   EyeInvisibleOutline,
   FullscreenExitOutline,
   FullscreenOutline,
-  GlobalOutline,
-  HolderOutline,
-  LockOutline,
   LogoutOutline,
-  PictureOutline,
-  SaveOutline,
-  UserOutline,
+  PlayCircleFill,
+  WarningFill,
   WhatsAppOutline,
 ];
