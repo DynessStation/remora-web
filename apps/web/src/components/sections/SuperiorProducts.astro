@@ -2,8 +2,8 @@
 import { api } from "../../lib/api";
 interface Props { eyebrow?: string; title?: string }
 const { eyebrow, title } = Astro.props;
-const r = await api("/client/profile");
-const items: any[] = r?.status === 99 ? r.clientDataSuperiorProduct ?? [] : [];
+const r = await api("/public/products?superior=1");
+const items: any[] = r?.status === 99 ? r.data ?? [] : [];
 ---
 {items.length > 0 && (
   <div class="container mt-3">
@@ -16,8 +16,9 @@ const items: any[] = r?.status === 99 ? r.clientDataSuperiorProduct ?? [] : [];
         <div class="testimonial-item text-center">
           <img class="bg-light rounded-circle p-2 mx-auto mb-3" src={item.image} style="width: 80px; height: 80px" alt={item.name} loading="lazy" />
           <h3 class="h5 mb-0">{item.name}</h3>
-          <p>{item.is_pricedisplayed === "y" ? `Rp ${Number(item.price).toLocaleString("id-ID")}` : ""}</p>
-          <div class="testimonial-text bg-light text-center p-4"><p class="mb-0">{item.description}</p></div>
+          <p>{item.price !== null ? `Rp ${Number(item.price).toLocaleString("id-ID")}` : item.category}</p>
+          <div class="testimonial-text bg-light text-center p-4"><p class="mb-0 sp-desc">{item.description}</p></div>
+          <a class="btn btn-sm btn-outline-primary mt-3" href={item.category_slug ? `/product?kategori=${item.category_slug}` : "/product"}>Lihat produk</a>
         </div>
       ))}
     </div>

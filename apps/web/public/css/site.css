@@ -60,3 +60,34 @@
         margin-top: 10px;
         cursor: pointer;
       }
+
+/* ===== Perbaikan responsif (Des 2026) ===== */
+html, body { overflow-x: hidden; }
+img { max-width: 100%; }
+/* Logo tidak terpotong di ponsel */
+.navbar-brand img { height: 90px; width: auto; max-width: 100%; }
+@media (max-width: 991px) {
+  .navbar-brand { padding-left: 12px !important; padding-right: 8px !important; max-width: calc(100% - 72px); }
+  .navbar-brand img { height: 56px; }
+}
+/* Tab layanan: gambar normal (tidak menimpa bagian di bawahnya) */
+.service .service-img img { aspect-ratio: 16 / 10; object-fit: cover; border-radius: 4px; }
+@media (max-width: 991px) {
+  .service .nav-pills .nav-link { padding: 14px 16px !important; margin-bottom: 10px !important; }
+  .service .nav-pills .nav-link h4 { font-size: 1.05rem; }
+  .service .nav-pills .nav-link i { font-size: 1.4em !important; }
+}
+/* Deskripsi produk di carousel beranda: dipotong rapi, tidak bergulir */
+.testimonial-text .sp-desc { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+/* Bagian Gabung Mitra */
+.booking { position: relative; z-index: 1; }
+@media (max-width: 991px) {
+  .booking .py-lg-5 { padding: 0 !important; }
+  .booking h1 { font-size: 1.6rem; }
+}
+/* Kotak keunggulan di ponsel */
+@media (max-width: 575px) {
+  .container-xxl.py-3 .d-flex.py-3.px-4 { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+  .page-header h1.display-3 { font-size: 2rem; }
+  .fact h2 { font-size: 1.5rem; }
+}

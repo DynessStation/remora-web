@@ -20,14 +20,19 @@
     btn.innerHTML = open ? "▲ Tutup" : "Selengkapnya";
   };
 
-  // Catat kunjungan (hanya beranda)
-  if (document.body.dataset.track) {
-    fetch(API + "/track-visit", {
+  // Catat kunjungan halaman. Detail (asal kunjungan, browser) hanya bila pengunjung mengizinkan cookie analitik.
+  window.remoraTrack = function () {
+    if (window.__tracked) return;
+    window.__tracked = true;
+    var c = window.remoraConsent ? window.remoraConsent() : null;
+    fetch(API.replace(/\/client$/, "") + "/public/visit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userAgent: navigator.userAgent }),
+      body: JSON.stringify({ path: location.pathname, referrer: document.referrer, anon: !(c && c.analytics) }),
+      keepalive: true,
     }).catch(function () {});
-  }
+  };
+  if (navigator.webdriver !== true) window.remoraTrack();
 
   // Carousel produk unggulan
   if (window.jQuery && jQuery.fn.owlCarousel) {

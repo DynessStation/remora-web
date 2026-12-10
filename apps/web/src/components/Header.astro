@@ -5,7 +5,7 @@ const { site, active } = Astro.props;
 const s = site.settings;
 const nav = [
   { href: "/", key: "home", label: "Home" },
-  { href: "/berita", key: "berita", label: "Artikel" },
+  { href: "/artikel", key: "berita", label: "Artikel" },
   { href: "/about", key: "about", label: "Tentang" },
   { href: "/galery", key: "galery", label: "Galeri" },
 ];
@@ -82,7 +82,7 @@ const waIcon = "https://img.icons8.com/ios-filled/50/25D366/whatsapp.png";
           <a href="/product" class:list={["nav-link dropdown-toggle", { active: active === "product" }]} data-bs-toggle="dropdown">Produk</a>
           <div class="dropdown-menu fade-up m-0" id="produk-dropdown">
             <a href="/product" class="dropdown-item">Semua Produk</a>
-            {site.categories.map((c) => <a href={`/product?kategori=${c.id}`} class="dropdown-item">{c.name}</a>)}
+            {site.categories.map((c) => <a href={`/product?kategori=${c.slug}`} class="dropdown-item">{c.name}</a>)}
           </div>
         </div>
         <a href="/contact" class:list={["nav-item nav-link", { active: active === "contact" }]}>Kontak</a>

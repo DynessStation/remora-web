@@ -1,0 +1,65 @@
+---
+// Persetujuan cookie: Penting (selalu aktif), Analitik, Fungsional. Disimpan 12 bulan di cookie "remora_consent".
+---
+<div class="cc-bar" id="cc-bar" role="dialog" aria-live="polite" aria-label="Persetujuan cookie" hidden>
+  <div class="cc-main">
+    <p><b>Kami menggunakan cookie</b> agar website berjalan baik dan untuk memahami halaman yang paling dibutuhkan pengunjung.
+      Anda bisa memilih. <a href="/cookies">Kebijakan cookie</a></p>
+    <div class="cc-opts" id="cc-opts" hidden>
+      <label><input type="checkbox" checked disabled /> <span><b>Penting</b> · keamanan dan fungsi dasar website (selalu aktif)</span></label>
+      <label><input type="checkbox" id="cc-analytics" /> <span><b>Analitik</b> · mencatat asal kunjungan & jenis perangkat untuk statistik. Tanpa ini kunjungan hanya dihitung tanpa data Anda.</span></label>
+      <label><input type="checkbox" id="cc-functional" /> <span><b>Fungsional</b> · mengingat nama Anda di chat dan pilihan tampilan.</span></label>
+    </div>
+  </div>
+  <div class="cc-btns">
+    <button type="button" class="btn btn-outline-light btn-sm" id="cc-set">Atur</button>
+    <button type="button" class="btn btn-outline-light btn-sm" id="cc-min">Hanya penting</button>
+    <button type="button" class="btn btn-primary btn-sm" id="cc-all">Terima semua</button>
+  </div>
+</div>
+<style is:global>
+  .cc-bar { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 1080; background: #0b1f4d; color: #e8ecf5; border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.3); padding: 16px 18px; display: flex; gap: 16px; align-items: flex-end; max-width: 980px; margin: 0 auto; }
+  .cc-bar[hidden] { display: none; }
+  .cc-bar p { margin: 0; font-size: 14px; color: #e8ecf5; }
+  .cc-bar a { color: #fff; text-decoration: underline; }
+  .cc-main { flex: 1; }
+  .cc-opts { margin-top: 10px; display: grid; gap: 6px; font-size: 13px; }
+  .cc-opts[hidden] { display: none; }
+  .cc-opts label { display: flex; gap: 8px; align-items: flex-start; }
+  .cc-opts input { margin-top: 3px; }
+  .cc-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  @media (max-width: 767px) { .cc-bar { flex-direction: column; align-items: stretch; left: 8px; right: 8px; bottom: 8px; } .cc-btns .btn { flex: 1; } }
+</style>
+<script is:inline>
+  (function () {
+    var KEY = "remora_consent";
+    function read() {
+      var m = document.cookie.match(/(?:^|; )remora_consent=([^;]*)/);
+      if (!m) return null;
+      var v = decodeURIComponent(m[1]).split(":");
+      return v[0] === "v1" ? { analytics: v[1] === "1", functional: v[2] === "1" } : null;
+    }
+    window.remoraConsent = read;
+    var bar = document.getElementById("cc-bar"), opts = document.getElementById("cc-opts");
+    var a = document.getElementById("cc-analytics"), f = document.getElementById("cc-functional");
+    function save(an, fn) {
+      document.cookie = KEY + "=" + encodeURIComponent("v1:" + (an ? 1 : 0) + ":" + (fn ? 1 : 0)) + "; Max-Age=31536000; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+      if (!fn) try { localStorage.removeItem("remora_chat_name"); } catch (e) {}
+      bar.hidden = true;
+      document.dispatchEvent(new CustomEvent("remora:consent", { detail: read() }));
+    }
+    window.remoraCookieSettings = function () {
+      var c = read() || { analytics: false, functional: false };
+      a.checked = c.analytics; f.checked = c.functional;
+      opts.hidden = false; bar.hidden = false;
+      document.getElementById("cc-set").textContent = "Simpan pilihan";
+    };
+    document.getElementById("cc-all").onclick = function () { save(true, true); };
+    document.getElementById("cc-min").onclick = function () { save(false, false); };
+    document.getElementById("cc-set").onclick = function () {
+      if (opts.hidden) { opts.hidden = false; this.textContent = "Simpan pilihan"; } else save(a.checked, f.checked);
+    };
+    if (!read()) bar.hidden = false;
+  })();
+</script>

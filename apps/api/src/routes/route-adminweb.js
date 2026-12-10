@@ -132,13 +132,17 @@ admin.post("/site/upload", anyFile, ctrlSite.adminUploadImage);
 router.use("/adminweb/controlpanel", admin);
 
 // ---------- Publik (website) ----------
-router.post("/client/track-visit", visitLimit, noFile, ctrlClient.trackVisit);
-router.get("/client/profile", noFile, ctrlClient.getProfile);
-router.get("/client/news", noFile, ctrlClient.getNews);
-router.get("/client/newsdetail", noFile, ctrlClient.getNewsBySlug);
-router.get("/client/product", noFile, ctrlClient.getProductByCategory);
+// Endpoint lama (mengirim ID database terenkripsi & semua kolom). Website baru memakai /public.
+// Matikan dengan LEGACY_CLIENT_API=0 setelah website baru live di produksi.
+const legacyOn = () => process.env.LEGACY_CLIENT_API !== "0";
+const legacy = (req, res, next) => (legacyOn() ? next() : res.status(410).json({ status: 0, pesan: "Endpoint sudah tidak dipakai" }));
+router.post("/client/track-visit", legacy, visitLimit, noFile, ctrlClient.trackVisit);
+router.get("/client/profile", legacy, noFile, ctrlClient.getProfile);
+router.get("/client/news", legacy, noFile, ctrlClient.getNews);
+router.get("/client/newsdetail", legacy, noFile, ctrlClient.getNewsBySlug);
+router.get("/client/product", legacy, noFile, ctrlClient.getProductByCategory);
 router.get("/client/career", noFile, ctrlClient.getCareer);
-router.get("/client/galery", noFile, ctrlControlPanel.getGalery);
+router.get("/client/galery", legacy, noFile, ctrlControlPanel.getGalery);
 router.get("/client/site", ctrlSite.getSite);
 router.get("/client/page", ctrlSite.getPage);
 router.get("/client/sitepages", ctrlSite.getSitePages);
@@ -162,7 +166,7 @@ router.use("/public", pub);
 const esc = (s) =>
 	String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-router.get("/snap/detailberita", async (req, res) => {
+router.get("/snap/detailberita", legacy, async (req, res) => {
 	const slug = req.query.slug;
 	if (!slug) return res.status(400).send("Missing slug");
 

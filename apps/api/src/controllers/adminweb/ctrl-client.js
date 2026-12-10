@@ -390,18 +390,12 @@ module.exports = {
 	},
 
 	async getCareer(req, resapp) {
-		const encValidate = process.env.ENC_KEY_CAREER;
+		// Tanpa ID database; gaji hanya dikirim kalau memang ditampilkan.
 		const baseQuery = `
-      SELECT 
-        FC_ENCRYPT(id, '${encValidate}') AS id,
-        title,
-				description,
-				requirement,
-				salary,
-				is_salarydisplayed,
-        start_date AS start,
-				end_date AS end
-        FROM career WHERE status = 1
+      SELECT title, description, requirement,
+        IF(is_salarydisplayed = 'y', salary, NULL) AS salary, is_salarydisplayed,
+        start_date AS start, end_date AS end
+        FROM career WHERE status = 1 AND (end_date IS NULL OR end_date >= CURDATE()) ORDER BY start_date DESC
     `;
 		const data = await new Promise((resolve) => {
 			pool.query(baseQuery, (err, res) => {

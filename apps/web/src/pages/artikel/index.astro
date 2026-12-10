@@ -1,0 +1,114 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/sections/PageHeader.astro";
+import { PAGE_SIZE, getArticles, getKeywords, newsUrl, tagUrl } from "../../lib/news";
+import { getPage } from "../../lib/api";
+
+const sp = Astro.url.searchParams;
+const page = Math.max(1, Math.min(200, parseInt(sp.get("page") || "1", 10) || 1));
+const q = (sp.get("q") || "").trim().slice(0, 80);
+const tag = (sp.get("tag") || "").trim().toLowerCase().slice(0, 60);
+const filtered = !!(q || tag);
+const [{ items, total }, featuredRes, keywords, cms] = await Promise.all([
+  getArticles({ page, q, tag }),
+  !filtered && page === 1 ? getArticles({ size: 40 }) : Promise.resolve({ items: [], total: 0 }),
+  getKeywords(16),
+  getPage("berita"),
+]);
+const featured = featuredRes.items.filter((a) => a.featured).slice(0, 3);
+const list = page === 1 && !filtered ? items.filter((a) => !featured.some((f) => f.slug === a.slug)) : items;
+const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+if (page > pages && total > 0) return Astro.redirect(`/artikel`, 302);
+const link = (p: number) => {
+  const u = new URLSearchParams();
+  if (q) u.set("q", q);
+  if (tag) u.set("tag", tag);
+  if (p > 1) u.set("page", String(p));
+  const s = u.toString();
+  return `/artikel${s ? `?${s}` : ""}`;
+};
+const tgl = (d: string) => new Date(d.replace(" ", "T") + "+07:00").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
+const cmsPage = cms?.page;
+const header = cms?.sections.find((s) => s.type === "page_header")?.data ?? { title: "Artikel", subtitle: "PT Remora Era Mandiri | Non Asbestos Brake", image: "/img/carousel-bg-4.jpg" };
+const title = tag ? `Artikel tentang "${tag}"` : q ? `Hasil pencarian "${q}"` : null;
+const ld = {
+  "@context": "https://schema.org", "@type": "ItemList",
+  itemListElement: items.map((n, i) => ({ "@type": "ListItem", position: (page - 1) * PAGE_SIZE + i + 1, url: new URL(newsUrl(n.slug), Astro.site).href, name: n.title })),
+};
+const numbers = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 2);
+---
+<Layout
+  title={title ? `${title} | PT. REMORA ERA MANDIRI` : page > 1 ? `Artikel (halaman ${page}) | PT. REMORA ERA MANDIRI` : (cmsPage?.title ?? "Artikel | PT. REMORA ERA MANDIRI")}
+  description={cmsPage?.meta_description ?? "Artikel seputar otomotif, pengereman, dan kampas rem non-asbestos R-Brakes dari PT. Remora Era Mandiri."}
+  keywords={cmsPage?.keywords}
+  ogTitle={cmsPage?.og_title ?? "Artikel Seputar Otomotif dan Pengereman"}
+  ogDescription={cmsPage?.og_description}
+  ogImage={cmsPage?.og_image ?? "/img/og-image-news.png"}
+  active="berita"
+  css={["/css/pages/artikel.css"]}
+  jsonLd={ld}
+  noindex={filtered}
+  canonical={filtered ? "/artikel" : link(page)}
+>
+  <PageHeader {...header} />
+  <div class="container-xxl pb-5">
+    <div class="container">
+      <form class="art-search" action="/artikel" method="get" role="search">
+        <input type="search" name="q" value={q} placeholder="Cari artikel…" aria-label="Cari artikel" maxlength="80" />
+        <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i><span class="d-none d-sm-inline ms-2">Cari</span></button>
+      </form>
+      {keywords.length > 0 && (
+        <div class="art-tags" aria-label="Topik populer">
+          <a href="/artikel" class={!tag ? "on" : ""}>Semua</a>
+          {keywords.map((k) => <a href={tagUrl(k.keyword)} class={tag === k.keyword ? "on" : ""}>{k.keyword}</a>)}
+        </div>
+      )}
+
+      {title && <h2 class="h4 my-4">{title} <small class="text-muted">({total} artikel)</small></h2>}
+
+      {featured.length > 0 && (
+        <section class="art-featured" aria-label="Artikel pilihan">
+          {featured.map((a, i) => (
+            <a class={`art-feat${i === 0 ? " big" : ""}`} href={newsUrl(a.slug)}>
+              <img src={a.thumbnail} alt="" loading={i === 0 ? "eager" : "lazy"} width="1200" height="630" />
+              <div class="art-feat-body">
+                <span class="badge bg-primary mb-2">Pilihan</span>
+                <h2>{a.title}</h2>
+                <small>{tgl(a.created_at)}</small>
+              </div>
+            </a>
+          ))}
+        </section>
+      )}
+
+      {list.length === 0 ? (
+        <p class="text-muted py-5 text-center">Belum ada artikel{filtered ? " yang cocok" : ""}.</p>
+      ) : (
+        <div class="art-grid">
+          {list.map((a) => (
+            <article class="art-card">
+              <a href={newsUrl(a.slug)} class="art-img"><img src={a.thumbnail} alt="" loading="lazy" width="400" height="210" /></a>
+              <div class="art-body">
+                <small class="text-muted">{tgl(a.created_at)}{a.author ? ` · ${a.author}` : ""}</small>
+                <h3><a href={newsUrl(a.slug)}>{a.title}</a></h3>
+                <p>{a.description}</p>
+                <div class="art-kw">{a.keywords.slice(0, 2).map((k) => <a href={tagUrl(k)}>#{k}</a>)}</div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {pages > 1 && (
+        <nav class="art-pages" aria-label="Halaman artikel">
+          {page > 1 && <a href={link(page - 1)} rel="prev">‹ Sebelumnya</a>}
+          {numbers.map((n, i) => <>
+            {i > 0 && n - numbers[i - 1] > 1 && <span>…</span>}
+            {n === page ? <span class="on" aria-current="page">{n}</span> : <a href={link(n)}>{n}</a>}
+          </>)}
+          {page < pages && <a href={link(page + 1)} rel="next">Berikutnya ›</a>}
+        </nav>
+      )}
+    </div>
+  </div>
+</Layout>

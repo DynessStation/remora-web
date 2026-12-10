@@ -7,11 +7,11 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   const slug = searchParams.get("slug");
 
   if ((pathname === "/detailberita" || pathname === "/detailberita.html" || pathname.startsWith("/snap/detailberita")) && slug) {
-    return ctx.redirect(`/berita/${encodeURIComponent(slug)}`, 301);
+    return ctx.redirect(`/artikel/${encodeURIComponent(slug)}`, 301);
   }
   if (pathname.endsWith(".html")) {
     const base = pathname.slice(0, -5).replace(/\/index$/, "/") || "/";
-    const target = base === "/detailberita" ? "/berita" : base;
+    const target = base === "/detailberita" ? "/artikel" : base;
     return ctx.redirect(target + ctx.url.search, 301);
   }
   if (pathname.length > 1 && pathname.endsWith("/")) {

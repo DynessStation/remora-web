@@ -41,8 +41,11 @@ module.exports = {
       let ref = "";
       try { const u = new URL(str(req.body?.referrer, 500)); if (!/remora\.co\.id$|localhost/.test(u.hostname)) ref = u.hostname.replace(/^www\./, ""); } catch {}
       const device = /bot|crawl|spider|slurp|preview/i.test(ua) ? "bot" : /ipad|tablet/i.test(ua) ? "tablet" : /mobi|android|iphone/i.test(ua) ? "ponsel" : "komputer";
-      const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
-      await q("INSERT INTO visitors (ip_address, user_agent, path, referrer, device, created_at) VALUES (?, ?, ?, ?, ?, NOW())", [ip, ua, p, ref || null, device]);
+      // Tanpa izin cookie analitik (anon): hanya dihitung, IP & browser tidak disimpan.
+      const anon = req.body?.anon !== false;
+      const ip = anon ? "" : String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+      await q("INSERT INTO visitors (ip_address, user_agent, path, referrer, device, created_at) VALUES (?, ?, ?, ?, ?, NOW())",
+        [ip, anon ? device : ua, p, anon ? null : ref || null, device]);
       res.json({ status: 99 });
     } catch (e) { fail(res, e); }
   },

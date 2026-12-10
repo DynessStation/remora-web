@@ -1,0 +1,5 @@
+---
+// Alamat lama /berita/... dipindah permanen ke /artikel/...
+const rest = Astro.params.path ? `/${Astro.params.path}` : "";
+return Astro.redirect(`/artikel${rest}${Astro.url.search}`, 301);
+---

@@ -1,0 +1,49 @@
+/* Halaman Artikel & Produk */
+.art-search { display: flex; gap: 8px; max-width: 560px; margin: 0 auto 16px; }
+.art-search input { flex: 1; min-width: 0; border: 1px solid #ddd; border-radius: 6px; padding: 10px 14px; }
+.art-tags, .prod-cats { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 28px; }
+.art-tags a, .prod-cats a { padding: 5px 14px; border-radius: 20px; border: 1px solid #e3e3e3; color: #444; font-size: 14px; background: #fff; }
+.art-tags a.on, .prod-cats a.on { background: var(--bs-primary, #d81324); border-color: transparent; color: #fff; }
+.prod-cats a span { opacity: 0.65; font-size: 12px; margin-left: 2px; }
+.prod-cats { justify-content: flex-start; }
+.art-featured { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; margin-bottom: 36px; }
+.art-feat { position: relative; display: block; border-radius: 8px; overflow: hidden; color: #fff; min-height: 180px; }
+.art-feat.big { grid-row: span 2; min-height: 380px; }
+.art-feat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+.art-feat:hover img { transform: scale(1.04); }
+.art-feat-body { position: absolute; inset: auto 0 0 0; padding: 18px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.8)); }
+.art-feat h2 { color: #fff; font-size: 1.05rem; margin: 0 0 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.art-feat.big h2 { font-size: 1.5rem; }
+.art-feat small { color: #ddd; }
+.art-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.art-card { background: #fff; border: 1px solid #eee; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+.art-img { display: block; aspect-ratio: 1200 / 630; overflow: hidden; background: #f3f3f3; }
+.art-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+.art-card:hover .art-img img { transform: scale(1.04); }
+.art-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.art-body h3 { font-size: 1.05rem; margin: 6px 0 8px; line-height: 1.35; }
+.art-body h3 a { color: inherit; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.art-body p { font-size: 14px; color: #666; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 8px; }
+.art-kw { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.art-kw a { font-size: 12px; background: #f5f5f5; border-radius: 4px; padding: 2px 8px; color: #555; }
+.art-pages { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 36px; }
+.art-pages a, .art-pages span { min-width: 40px; padding: 8px 12px; border: 1px solid #e3e3e3; border-radius: 6px; text-align: center; color: #333; }
+.art-pages .on { background: var(--bs-primary, #d81324); color: #fff; border-color: transparent; }
+.art-detail { max-width: 860px; }
+.art-hero { width: 100%; height: auto; border-radius: 8px; margin-bottom: 24px; aspect-ratio: 1200 / 630; object-fit: cover; }
+.berita-content img { max-width: 100%; height: auto; }
+.prod-card .card-img-top { aspect-ratio: 1; object-fit: contain; background: #fff; padding: 8px; }
+.prod-desc { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 991px) {
+  .art-grid { grid-template-columns: repeat(2, 1fr); }
+  .art-featured { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .art-feat.big { grid-column: span 2; grid-row: auto; min-height: 260px; }
+}
+@media (max-width: 575px) {
+  .art-grid { grid-template-columns: 1fr; }
+  .art-featured { grid-template-columns: 1fr; }
+  .art-feat.big { grid-column: auto; }
+  .art-feat { min-height: 200px; }
+  .art-tags, .prod-cats { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 6px; }
+  .art-tags a, .prod-cats a { white-space: nowrap; }
+}

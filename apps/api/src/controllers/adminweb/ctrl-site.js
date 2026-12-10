@@ -14,6 +14,8 @@ const q = (sql, params = []) =>
 const SECTION_TYPES = ["page_header", "html", "superior_products", "galery", "career_list", "slider", "features", "image_banner", "about", "columns",
 	"service_tabs", "partner_form", "contact", "faq", "cards", "text", "message"];
 const MAX_DATA = 300 * 1024;
+const catSlug = (s) => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+	.replace(/&/g, " dan ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 const parse = (s, fallback) => {
 	try {
@@ -35,16 +37,19 @@ module.exports = {
 			const [settingRows, running, categories] = await Promise.all([
 				q("SELECT setting_key, value FROM site_setting"),
 				q("SELECT text FROM runningtext WHERE status = 1 LIMIT 1"),
-				q(
-					"SELECT FC_encrypt(id, ?) AS id, name FROM categoryproduct WHERE status = 1 ORDER BY roworder ASC",
-					[process.env.ENC_KEY_CATEGORY]
-				),
+				q(`SELECT c.name FROM categoryproduct c WHERE c.status = 1
+					AND EXISTS (SELECT 1 FROM product p WHERE p.id_categoryproduct = c.id AND p.status = 1) ORDER BY c.roworder ASC`),
 			]);
 			const settings = {};
 			settingRows.forEach((r) => (settings[r.setting_key] = parse(r.value, {})));
 			res.json({
 				status: 99,
-				data: { settings, runningText: running[0] ? running[0].text : null, categories },
+				data: {
+					settings,
+					runningText: running[0] ? running[0].text : null,
+					// tanpa ID database: website memakai slug kategori
+					categories: categories.map((c) => ({ slug: catSlug(c.name), name: c.name })),
+				},
 			});
 		} catch (err) {
 			fail(res, err);

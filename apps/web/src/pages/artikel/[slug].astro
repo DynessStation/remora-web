@@ -1,0 +1,83 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getArticle, newsUrl, tagUrl } from "../../lib/news";
+import { tanggal, absUrl } from "../../lib/api";
+
+const slug = Astro.params.slug!;
+const res = await getArticle(slug);
+if (!res) return Astro.rewrite("/404");
+if ("redirect" in res) return Astro.redirect(newsUrl(res.redirect), 301);
+const { article: a, related } = res;
+
+const url = new URL(newsUrl(a.slug), Astro.site).href;
+const desc = a.seo_description || a.description;
+const share = encodeURIComponent(url);
+const iso = (d?: string) => (d ? new Date(d.replace(" ", "T") + "+07:00").toISOString() : undefined);
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: a.title,
+  description: desc,
+  image: absUrl(a.thumbnail, Astro.site!),
+  datePublished: iso(a.created_at),
+  dateModified: iso(a.updated_at || a.created_at),
+  keywords: a.keywords.join(", "),
+  author: { "@type": "Person", name: a.author || "PT. Remora Era Mandiri" },
+  publisher: { "@type": "Organization", name: "PT. Remora Era Mandiri", logo: { "@type": "ImageObject", url: new URL("/img/logo-header.gif", Astro.site).href } },
+  mainEntityOfPage: url,
+};
+const tgl = (d: string) => new Date(d.replace(" ", "T") + "+07:00").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
+---
+<Layout
+  title={`${a.seo_title || a.title} | PT. REMORA ERA MANDIRI`}
+  description={desc}
+  keywords={a.keywords.join(", ")}
+  ogTitle={a.seo_title || a.title}
+  ogDescription={desc}
+  ogImage={a.thumbnail}
+  ogType="article"
+  active="berita"
+  css={["/css/pages/berita-detail.css", "/css/pages/artikel.css"]}
+  jsonLd={ld}
+  canonical={newsUrl(a.slug)}
+>
+  <div class="container-xxl py-5">
+    <article class="container art-detail" id="berita-detail-container">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="/">Beranda</a></li>
+          <li class="breadcrumb-item"><a href="/artikel">Artikel</a></li>
+          <li class="breadcrumb-item active text-truncate" aria-current="page" style="max-width: 50vw">{a.title}</li>
+        </ol>
+      </nav>
+      <h1 class="mb-3">{a.title}</h1>
+      <p class="text-muted mb-4">
+        <i class="far fa-calendar-alt me-2"></i><time datetime={iso(a.created_at)}>{tanggal(a.created_at)}</time>
+        {a.author && <> · Oleh {a.author}</>}
+      </p>
+      <img class="art-hero" src={a.thumbnail} alt="" width="1200" height="630" fetchpriority="high" />
+      <div class="berita-content mb-4" set:html={a.content} />
+      {a.keywords.length > 0 && <div class="art-kw mb-4">{a.keywords.map((k) => <a href={tagUrl(k)}>#{k}</a>)}</div>}
+      <div class="share-buttons d-flex gap-2 align-items-center flex-wrap">
+        <span class="me-1">Bagikan:</span>
+        <a class="btn btn-sm btn-outline-success" href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        <a class="btn btn-sm btn-outline-primary" href={`https://www.facebook.com/sharer/sharer.php?u=${share}`} target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i> Facebook</a>
+        <a class="btn btn-sm btn-outline-dark" href={`https://twitter.com/intent/tweet?url=${share}`} target="_blank" rel="noopener"><i class="fab fa-x-twitter"></i> X</a>
+        <button class="btn btn-sm btn-outline-dark" data-copy={url}><i class="fas fa-link"></i> Salin link</button>
+      </div>
+    </article>
+    {related.length > 0 && (
+      <section class="container mt-5" aria-label="Artikel terkait">
+        <h2 class="h4 mb-3">Artikel terkait</h2>
+        <div class="art-grid">
+          {related.map((r) => (
+            <article class="art-card">
+              <a href={newsUrl(r.slug)} class="art-img"><img src={r.thumbnail} alt="" loading="lazy" width="400" height="210" /></a>
+              <div class="art-body"><small class="text-muted">{tgl(r.created_at)}</small><h3><a href={newsUrl(r.slug)}>{r.title}</a></h3></div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>

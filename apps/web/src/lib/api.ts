@@ -35,7 +35,7 @@ export interface SiteSettings {
   hours: { days: string; time: string }[];
   footerCredit?: { text: string; url: string; year: string };
 }
-export interface Site { settings: SiteSettings; runningText: string | null; categories: { id: string; name: string }[] }
+export interface Site { settings: SiteSettings; runningText: string | null; categories: { slug: string; name: string }[] }
 export interface Section { section_key: string; label: string; type: string; data: any }
 export interface Page {
   slug: string; name: string; title: string; meta_description: string | null; keywords: string | null;

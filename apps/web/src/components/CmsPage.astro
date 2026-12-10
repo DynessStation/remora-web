@@ -6,7 +6,7 @@ import type { Page, Section } from "../lib/api";
 interface Props { page: Page; sections: Section[]; active?: string }
 const { page, sections, active } = Astro.props;
 const slug = page.slug;
-const css = sections.some((s) => s.type === "galery") ? ["/lib/photoswipe/photoswipe.css", "/css/pages/galery.css"] : [];
+const css: string[] = [];
 ---
 <Layout
   title={page.title}
