@@ -78,6 +78,10 @@ admin.get("/v2/galery", v2.galery);
 admin.post("/v2/galery/upload", anyFile, v2.uploadGalery);
 admin.post("/v2/galery/reorder", v2.reorderGalery);
 admin.post("/v2/galery/delete", noFile, v2.deleteGalery);
+admin.get("/v2/partners", asAdmin, v2.partners);
+admin.get("/v2/partners/stats", asAdmin, v2.partnerStats);
+admin.get("/v2/partners/unread", asAdmin, v2.partnerUnread);
+admin.post("/v2/partners/mark", asAdmin, noFile, v2.partnerMark);
 
 // running text
 admin.get("/getrunningtext", noFile, ctrlControlPanel.getRunningText);

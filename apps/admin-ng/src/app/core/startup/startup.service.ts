@@ -44,7 +44,7 @@ export const MENUS: Menu[] = [
     text: 'Mitra',
     group: true,
     acl: 'admin',
-    children: [{ text: 'Permintaan mitra', link: '/mitra', icon: { type: 'icon', value: 'team' } }],
+    children: [{ key: 'mitra', text: 'Permintaan mitra', link: '/mitra', icon: { type: 'icon', value: 'team' }, badge: 0, badgeDot: false }],
   },
   {
     text: 'Sistem',

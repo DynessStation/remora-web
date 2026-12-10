@@ -307,3 +307,57 @@ exports.dashboard = wrap(async (req, res) => {
     },
   });
 });
+
+/* ======================= MITRA ======================= */
+const partnerView = (r) => ({
+  id: encodeId(r.id, "partner"), name: r.name, email: r.email, phone: r.telp, city: r.country, comment: r.comment,
+  created_at: r.created_at, is_read: !!r.is_read, replied_at: r.replied_at,
+});
+
+exports.partners = wrap(async (req, res) => {
+  const page = int(req.query.page, 1, 1, 1000), size = int(req.query.size, 10, 1, 50);
+  const where = ["status = 1"], args = [];
+  const cari = str(req.query.q, 100);
+  if (cari) { where.push("(name LIKE ? OR email LIKE ? OR telp LIKE ? OR country LIKE ?)"); args.push(...Array(4).fill(`%${cari}%`)); }
+  if (req.query.filter === "baru") where.push("is_read = 0");
+  if (req.query.filter === "belum-dibalas") where.push("replied_at IS NULL");
+  if (req.query.filter === "dibalas") where.push("replied_at IS NOT NULL");
+  const w = where.join(" AND ");
+  const [{ total }] = await q(`SELECT COUNT(*) total FROM partner WHERE ${w}`, args);
+  const rows = await q(`SELECT * FROM partner WHERE ${w} ORDER BY created_at DESC LIMIT ? OFFSET ?`, [...args, size, (page - 1) * size]);
+  res.json({ status: 99, data: rows.map(partnerView), total: Number(total) });
+});
+
+exports.partnerStats = wrap(async (req, res) => {
+  const [t] = await q(`SELECT COUNT(*) total, SUM(is_read = 0) unread, SUM(replied_at IS NOT NULL) replied,
+      SUM(created_at >= CURDATE() - INTERVAL 29 DAY) month FROM partner WHERE status = 1`);
+  const monthly = await q(`SELECT DATE_FORMAT(created_at, '%Y-%m') m, COUNT(*) n FROM partner WHERE status = 1 AND created_at >= DATE_FORMAT(CURDATE() - INTERVAL 11 MONTH, '%Y-%m-01')
+    GROUP BY m ORDER BY m`);
+  const cities = await q(`SELECT TRIM(LOWER(country)) city, COUNT(*) n FROM partner WHERE status = 1 AND country <> '' GROUP BY city ORDER BY n DESC LIMIT 6`);
+  res.json({
+    status: 99,
+    data: {
+      total: +t.total || 0, unread: +t.unread || 0, replied: +t.replied || 0, month: +t.month || 0,
+      monthly: monthly.map((r) => ({ month: r.m, total: Number(r.n) })),
+      cities: cities.map((r) => ({ city: r.city.replace(/\b\p{L}/gu, (c) => c.toUpperCase()), total: Number(r.n) })),
+    },
+  });
+});
+
+// Dipanggil berkala oleh admin untuk badge menu (ringan).
+exports.partnerUnread = wrap(async (req, res) => {
+  const [r] = await q("SELECT COUNT(*) n, MAX(id) last FROM partner WHERE status = 1 AND is_read = 0");
+  res.set("Cache-Control", "no-store").json({ status: 99, unread: Number(r.n), last: r.last ? encodeId(r.last, "partner") : null });
+});
+
+exports.partnerMark = wrap(async (req, res) => {
+  const id = decodeId(req.body.id, "partner");
+  if (!id) return reject(res, "Data tidak ditemukan");
+  const act = String(req.body.action || "");
+  if (act === "read") await q("UPDATE partner SET is_read = 1 WHERE id = ?", [id]);
+  else if (act === "unread") await q("UPDATE partner SET is_read = 0 WHERE id = ?", [id]);
+  else if (act === "replied") await q("UPDATE partner SET is_read = 1, replied_at = COALESCE(replied_at, NOW()) WHERE id = ?", [id]);
+  else if (act === "archive") await q("UPDATE partner SET status = 2 WHERE id = ?", [id]); // tidak dihapus permanen
+  else return reject(res, "Aksi tidak dikenal");
+  res.json({ status: 99 });
+});

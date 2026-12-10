@@ -172,6 +172,25 @@ export interface Dashboard {
   referrers: { referrer: string; n: number }[];
   health: Record<string, number | string | null>;
 }
+export interface PartnerV2 {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  comment: string;
+  created_at: string;
+  is_read: boolean;
+  replied_at: string | null;
+}
+export interface PartnerStats {
+  total: number;
+  unread: number;
+  replied: number;
+  month: number;
+  monthly: { month: string; total: number }[];
+  cities: { city: string; total: number }[];
+}
 export interface Paged<T> {
   data: T[];
   total: number;
@@ -298,6 +317,13 @@ export class AdminApi {
   }
   deleteGaleryV2(id: string) {
     return this.post('v2/galery/delete', toForm({ id }));
+  }
+
+  partnerStats() {
+    return this.get<PartnerStats>('v2/partners/stats');
+  }
+  markPartner(id: string, action: 'read' | 'unread' | 'replied' | 'archive') {
+    return this.post('v2/partners/mark', toForm({ id, action }));
   }
 
   /* ----- Akun ----- */

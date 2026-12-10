@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { PartnerBadgeService } from '@core';
 import { RouterOutlet } from '@angular/router';
 import { SettingsService } from '@delon/theme';
 import { LayoutDefaultModule, LayoutDefaultOptions } from '@delon/theme/layout-default';
@@ -51,4 +52,8 @@ export class LayoutBasic {
     logoCollapsed: `./assets/logo.png`,
     logoLink: '/dashboard',
   };
+
+  constructor() {
+    inject(PartnerBadgeService).start(inject(DestroyRef));
+  }
 }
